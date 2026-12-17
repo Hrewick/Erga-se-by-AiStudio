@@ -44,11 +44,22 @@ jobs:
 
       - name: Configurar Capacitor e sincronizar Android
         run: |
-          npm install --no-save --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install --no-save --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/assets
           if [ ! -d "android" ]; then
             npx cap add android
           fi
           npx cap sync android
+
+      - name: Aplicar ícone personalizado e splash Android
+        run: |
+          if [ -f "assets/logo.png" ] || [ -f "assets/icon-only.png" ]; then
+            npx capacitor-assets generate \
+              --android \
+              --iconBackgroundColor '#040812' \
+              --iconBackgroundColorDark '#040812' \
+              --splashBackgroundColor '#040812' \
+              --splashBackgroundColorDark '#040812'
+          fi
 
       - name: Compilar APK Debug com Gradle
         working-directory: android
