@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --sys-bg: #040812;
+    --sys-panel: #0a1326;
+    --sys-panel-2: #0f1c38;
+    --sys-border: #1e3a6e;
+    --sys-accent: #38bdf8;
+    --sys-accent-glow: rgba(56, 189, 248, 0.35);
+    --sys-purple: #a855f7;
+    --sys-purple-glow: rgba(168, 85, 247, 0.35);
+    --sys-gold: #facc15;
+    --sys-red: #ef4444;
+    --sys-green: #22c55e;
+    --font-display: 'Cinzel', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  body.penalty-mode {
+    --sys-bg: #130406;
+    --sys-panel: #24090d;
+    --sys-panel-2: #330d13;
+    --sys-border: #991b1b;
+    --sys-accent: #ef4444;
+    --sys-accent-glow: rgba(239, 68, 68, 0.42);
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    background: radial-gradient(circle at top, #0c1b3a 0%, var(--sys-bg) 65%);
+    background-color: var(--sys-bg);
+    color: #e2e8f0;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  body.penalty-mode {
+    background: radial-gradient(circle at top, #2f0910 0%, #130406 68%);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.sys-window {
+  background: linear-gradient(180deg, rgba(15, 28, 56, 0.92), rgba(8, 15, 32, 0.96));
+  border: 1px solid var(--sys-border);
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.55), inset 0 0 12px rgba(56, 189, 248, 0.08);
+}
+
+body.penalty-mode .sys-window {
+  background: linear-gradient(180deg, rgba(48, 12, 18, 0.94), rgba(22, 6, 9, 0.97));
+  box-shadow: 0 0 22px rgba(0, 0, 0, 0.65), inset 0 0 14px rgba(239, 68, 68, 0.14);
+}
+
+.sys-glow-accent {
+  box-shadow: 0 0 16px var(--sys-accent-glow);
+}
+
+.sys-glow-purple {
+  box-shadow: 0 0 16px var(--sys-purple-glow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

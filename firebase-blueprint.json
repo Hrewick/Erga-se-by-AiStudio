@@ -1,0 +1,180 @@
+{
+  "entities": {
+    "UserSave": {
+      "title": "UserSave",
+      "description": "Private cloud save state for a hunter, containing PII (email) and full progression data.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 120 },
+        "displayName": { "type": "string", "maxLength": 60 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "avatarPreset": { "type": "string", "maxLength": 24 },
+        "avatar": { "type": "string", "maxLength": 140000 },
+        "level": { "type": "number" },
+        "xp": { "type": "number" },
+        "gold": { "type": "number" },
+        "guildHonor": { "type": "number" },
+        "points": { "type": "number" },
+        "stats": { "type": "object" },
+        "hasDumbbells": { "type": "boolean" },
+        "dumbbellKg": { "type": "number" },
+        "equipment": { "type": "object" },
+        "streak": { "type": "number" },
+        "dailyStartTs": { "type": "number" },
+        "lastDailyDateBr": { "type": "string", "maxLength": 16 },
+        "workoutVersion": { "type": "number" },
+        "dailyCompleted": { "type": "boolean" },
+        "dailyChecks": { "type": "array" },
+        "penaltyMode": { "type": "boolean" },
+        "consumables": { "type": "object" },
+        "portalRotation": { "type": "number" },
+        "redPortalRotation": { "type": "number" },
+        "nextPortalUnlockTs": { "type": "number" },
+        "inventory": { "type": "array" },
+        "equipped": { "type": "object" },
+        "promoProgress": { "type": "number" },
+        "hunterClass": { "type": "string", "maxLength": 40 },
+        "castleFloor": { "type": "number" },
+        "keyCastle": { "type": "boolean" },
+        "keyGate": { "type": "boolean" },
+        "keyCartenon": { "type": "boolean" },
+        "shadows": { "type": "array" },
+        "friendUids": { "type": "array" },
+        "muted": { "type": "boolean" },
+        "alarmTime": { "type": "string", "maxLength": 10 },
+        "activeRaidRoom": { "type": "string", "maxLength": 24 },
+        "dailyBossTracker": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "level", "xp", "gold", "stats", "updatedAt"]
+    },
+    "HunterCard": {
+      "title": "HunterCard",
+      "description": "Public Guild leaderboard and friend profile without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "avatarPreset": { "type": "string", "maxLength": 24 },
+        "rank": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "level": { "type": "number" },
+        "hunterClass": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "power": { "type": "number" },
+        "streak": { "type": "number" },
+        "shadowsCount": { "type": "number" },
+        "friendCode": { "type": "string", "minLength": 6, "maxLength": 12, "pattern": "^[A-Z0-9]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "rank", "level", "hunterClass", "power", "streak", "shadowsCount", "friendCode", "updatedAt"]
+    },
+    "LookupEntry": {
+      "title": "LookupEntry",
+      "description": "Exact-key directory entry mapping a friend code or SHA-256 email hash to a hunter UID without exposing emails on list.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "updatedAt"]
+    },
+    "CooperativeRaid": {
+      "title": "CooperativeRaid",
+      "description": "Shared real-time Weekly Cooperative Boss raid room for Guild allies.",
+      "type": "object",
+      "properties": {
+        "raidId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekKey": { "type": "string", "maxLength": 16 },
+        "roomCode": { "type": "string", "maxLength": 24, "pattern": "^[A-Z0-9_\\-]+$" },
+        "bossIndex": { "type": "number" },
+        "templateId": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "maxLength": 80 },
+        "rankLabel": { "type": "string", "maxLength": 40 },
+        "maxHp": { "type": "number" },
+        "hp": { "type": "number" },
+        "defeated": { "type": "boolean" },
+        "awaitingAllyFinisher": { "type": "boolean" },
+        "contributorCount": { "type": "number" },
+        "totalDamage": { "type": "number" },
+        "lastAttackerId": { "type": "string", "maxLength": 128 },
+        "lastAttackerName": { "type": "string", "maxLength": 40 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "rewardPool": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["raidId", "weekKey", "roomCode", "bossIndex", "templateId", "name", "title", "rankLabel", "maxHp", "hp", "defeated", "awaitingAllyFinisher", "contributorCount", "totalDamage", "createdBy", "rewardPool", "createdAt", "updatedAt"]
+    },
+    "RaidContribution": {
+      "title": "RaidContribution",
+      "description": "Individual hunter damage record inside a CooperativeRaid subcollection.",
+      "type": "object",
+      "properties": {
+        "playerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "damage": { "type": "number" },
+        "attacks": { "type": "number" },
+        "claimed": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["playerId", "playerName", "damage", "attacks", "claimed", "updatedAt"]
+    },
+    "GuildChallengeDoc": {
+      "title": "GuildChallengeDoc",
+      "description": "Real-time duel/challenge between two authenticated hunters.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "toUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "participants": { "type": "array" },
+        "typeKey": { "type": "string", "enum": ["pushups", "squats", "power"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "xp": { "type": "number" },
+        "gold": { "type": "number" },
+        "honor": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "completed"] },
+        "winnerUid": { "type": "string", "maxLength": 128 },
+        "rewardedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fromUid", "fromName", "toUid", "toName", "participants", "typeKey", "title", "xp", "gold", "honor", "status", "winnerUid", "rewardedUids", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserSave" },
+      "description": "Private hunter progression and email stored exclusively for the owning user."
+    },
+    "/hunters/{userId}": {
+      "schema": { "$ref": "#/entities/HunterCard" },
+      "description": "Public non-PII hunter stats for Guild rankings and friend inspection."
+    },
+    "/friendCodes/{code}": {
+      "schema": { "$ref": "#/entities/LookupEntry" },
+      "description": "Exact-key directory resolving friend codes to UIDs (list disabled)."
+    },
+    "/emailLookup/{emailHash}": {
+      "schema": { "$ref": "#/entities/LookupEntry" },
+      "description": "Exact-key directory resolving SHA-256 lowercased email hashes to UIDs without exposing emails (list disabled)."
+    },
+    "/raids/{raidId}": {
+      "schema": { "$ref": "#/entities/CooperativeRaid" },
+      "description": "Real-time shared Weekly Cooperative Boss raid state."
+    },
+    "/raids/{raidId}/contributions/{playerId}": {
+      "schema": { "$ref": "#/entities/RaidContribution" },
+      "description": "Per-player damage contribution and claim state for a CooperativeRaid."
+    },
+    "/challenges/{challengeId}": {
+      "schema": { "$ref": "#/entities/GuildChallengeDoc" },
+      "description": "Live Guild duels shared between two participating hunters."
+    }
+  }
+}

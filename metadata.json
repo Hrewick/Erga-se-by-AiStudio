@@ -1,0 +1,6 @@
+{
+  "name": "ERGA-SE: Workout",
+  "description": "Sistema de treino adaptativo dark mode inspirado em Solo Leveling com fuso horário de Brasília (UTC-3), Boss semanal cooperativo na Guilda, Exército das Sombras e estrutura pronta para Android (.APK) via Capacitor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

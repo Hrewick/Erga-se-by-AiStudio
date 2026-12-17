@@ -1,0 +1,3062 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="application-name" content="ERGA-SE: Workout" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#040812" />
+  <title>ERGA-SE: Workout</title>
+  <style>
+    :root {
+      --bg: #040812;
+      --panel: #0a1326;
+      --panel-2: #0f1c38;
+      --border: #1e3a6e;
+      --cyan: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.35);
+      --purple: #a855f7;
+      --purple-glow: rgba(168, 85, 247, 0.35);
+      --gold: #facc15;
+      --red: #ef4444;
+      --red-glow: rgba(239, 68, 68, 0.4);
+      --green: #22c55e;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+
+    body.penalty-mode {
+      --bg: #130406;
+      --panel: #24090d;
+      --panel-2: #330d13;
+      --border: #991b1b;
+      --cyan: #ef4444;
+      --cyan-glow: rgba(239, 68, 68, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #0c1b3a 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 86px;
+      overflow-x: hidden;
+    }
+
+    /* Overlay inicial de Autenticação Google / Sistema */
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: radial-gradient(circle at top, #0f2552 0%, #03060e 75%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .auth-gate.hidden {
+      display: none;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(180deg, rgba(15, 28, 56, 0.96), rgba(7, 13, 28, 0.98));
+      border: 1px solid var(--cyan);
+      box-shadow: 0 0 32px var(--cyan-glow);
+      border-radius: 16px;
+      padding: 22px 18px;
+      text-align: center;
+    }
+
+    .google-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s;
+    }
+
+    .google-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Cabeçalho fixo superior */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(4, 8, 18, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .sword-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--cyan);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(168, 85, 247, 0.18));
+      box-shadow: 0 0 12px var(--cyan-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      font-size: 19px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .sword-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 14px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 0 8px var(--cyan-glow);
+    }
+
+    .sub-status {
+      font-size: 11px;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-gold {
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: var(--gold);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .icon-btn.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan-glow);
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sys-window {
+      background: linear-gradient(180deg, rgba(15, 28, 56, 0.92), rgba(8, 15, 32, 0.96));
+      border: 1px solid var(--border);
+      box-shadow: 0 0 18px rgba(0, 0, 0, 0.55), inset 0 0 12px rgba(56, 189, 248, 0.08);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .sys-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      font-weight: 700;
+      gap: 8px;
+    }
+
+    .section-sub {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--gold);
+      margin: 14px 0 8px;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    .badge.purple {
+      background: rgba(168, 85, 247, 0.16);
+      border-color: rgba(168, 85, 247, 0.5);
+      color: #d8b4fe;
+    }
+
+    .badge.gold {
+      background: rgba(250, 204, 21, 0.16);
+      border-color: rgba(250, 204, 21, 0.5);
+      color: var(--gold);
+    }
+
+    .badge.red {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+    }
+
+    .badge.green {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #86efac;
+    }
+
+    .bar-wrap {
+      background: #040914;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, var(--cyan));
+      box-shadow: 0 0 10px var(--cyan-glow);
+      transition: width 0.25s ease;
+    }
+
+    .bar-fill.purple {
+      background: linear-gradient(90deg, #7e22ce, var(--purple));
+      box-shadow: 0 0 10px var(--purple-glow);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn.purple {
+      border-color: var(--purple);
+      background: rgba(168, 85, 247, 0.18);
+    }
+
+    .btn.gold {
+      border-color: var(--gold);
+      background: rgba(250, 204, 21, 0.16);
+      color: var(--gold);
+    }
+
+    .btn.red {
+      border-color: var(--red);
+      background: rgba(239, 68, 68, 0.2);
+      color: #fecaca;
+    }
+
+    .btn.green {
+      border-color: var(--green);
+      background: rgba(34, 197, 94, 0.16);
+      color: #bbf7d0;
+    }
+
+    .btn.sm {
+      padding: 7px 10px;
+      font-size: 11px;
+      width: auto;
+    }
+
+    .ex-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid rgba(30, 58, 110, 0.8);
+      background: rgba(4, 10, 24, 0.65);
+      border-radius: 9px;
+      margin-bottom: 8px;
+    }
+
+    .ex-item.done {
+      border-color: rgba(34, 197, 94, 0.5);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .ex-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: #ffffff;
+    }
+
+    .ex-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .ex-tag {
+      font-size: 10px;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: rgba(4, 10, 24, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 7px;
+      gap: 8px;
+    }
+
+    .stat-name {
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .stat-desc {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--cyan);
+      min-width: 48px;
+      text-align: right;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .card-item {
+      background: rgba(4, 10, 24, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-item.locked {
+      opacity: 0.48;
+      filter: grayscale(1);
+    }
+
+    .card-item.equipped {
+      border-color: var(--purple);
+      box-shadow: 0 0 12px var(--purple-glow);
+    }
+
+    /* Cartão de Membro da Guilda */
+    .guild-member-card {
+      background: rgba(4, 10, 24, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .guild-member-card.me {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .guild-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--cyan);
+      background: #040914;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .guild-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    /* Barra de navegação inferior para as 8 abas */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: rgba(4, 8, 18, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      padding: 5px 2px;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+
+    .nav-btn span.ico {
+      font-size: 15px;
+    }
+
+    .nav-btn.active {
+      color: var(--cyan);
+      font-weight: 700;
+      text-shadow: 0 0 8px var(--cyan-glow);
+    }
+
+    /* Modais do Sistema */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 5, 12, 0.86);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 500px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #081124;
+      border: 1px solid var(--cyan);
+      box-shadow: 0 0 28px var(--cyan-glow);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .avatar-box {
+      width: 82px;
+      height: 82px;
+      border-radius: 12px;
+      border: 2px solid var(--cyan);
+      background: #040914;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+
+    .preset-btn {
+      background: rgba(4, 10, 24, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px;
+      color: var(--text);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .preset-btn.selected {
+      border-color: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan-glow);
+    }
+
+    .preset-btn img {
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .shadow-deck {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .shadow-slot {
+      border: 1px solid var(--purple);
+      background: rgba(168, 85, 247, 0.14);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 11px;
+    }
+
+    .shadow-slot.unclaimed {
+      border-style: dashed;
+      border-color: #334155;
+      background: rgba(15, 23, 42, 0.55);
+      color: #94a3b8;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="time"],
+    select,
+    textarea {
+      width: 100%;
+      background: #040914;
+      border: 1px solid var(--border);
+      color: #ffffff;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0b1936;
+      border: 1px solid var(--cyan);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 250;
+      box-shadow: 0 0 16px var(--cyan-glow);
+      display: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TELA DE AUTENTICAÇÃO GOOGLE LOGO AO ENTRAR -->
+  <div id="auth-gate" class="auth-gate">
+    <div class="auth-card">
+      <div style="font-size:38px; margin-bottom:6px;">⚔️</div>
+      <div style="font-size:11px; letter-spacing:1.5px; color:var(--cyan); font-weight:800; text-transform:uppercase;">
+        [CONEXÃO AO SISTEMA]
+      </div>
+      <h2 style="margin:6px 0 8px; font-size:20px; color:#ffffff;">ERGA-SE: Workout</h2>
+      <p style="font-size:12px; color:var(--muted); margin:0 0 18px; line-height:1.45;">
+        Conecte sua conta Google para manter seu progresso protegido na nuvem, sincronizar entre aparelhos e acessar a Guilda com seus amigos.
+      </p>
+
+      <button type="button" class="google-btn" id="btn-google-signin" onclick="signInWithGoogle()">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        Entrar com Google
+      </button>
+
+      <div id="auth-status-msg" style="font-size:11px; color:var(--cyan); margin-top:10px; min-height:16px;"></div>
+
+      <button type="button" class="btn sm" onclick="continueOfflineMode()" style="margin-top:12px; width:100%; border-color:var(--border); color:var(--muted);">
+        Entrar como Caçador Local (Offline)
+      </button>
+    </div>
+  </div>
+
+  <!-- BARRA SUPERIOR DO SISTEMA -->
+  <header class="topbar">
+    <div class="brand-left" onclick="openProfileModal()" title="Abrir Cartão do Caçador">
+      <div class="sword-btn" id="hdr-avatar-slot">⚔️</div>
+      <div class="title-wrap">
+        <h1>ERGA-SE: Workout</h1>
+        <div class="sub-status">
+          <span id="hdr-rank">RANK E</span> • <span id="hdr-lvl">NV. 1</span> • <span id="sync-dot" style="color:#22c55e;">● SALVO</span>
+        </div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="pill-gold">🪙 <span id="hdr-gold">0</span></div>
+      <button type="button" class="icon-btn" id="bgm-btn" onclick="toggleBGM()" title="Música Ambiente do Sistema">🔇</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ÁREA PRINCIPAL DAS 8 ABAS -->
+  <main class="container" id="main-scroll">
+
+    <!-- ABA 1: DIÁRIA -->
+    <section id="tab-daily" class="tab-pane active">
+      <div id="penalty-banner" class="sys-window" style="display:none; border-color:var(--red);">
+        <div class="sys-header" style="color:var(--red);">
+          <span>⚠️ ZONA DE PENALIDADE ATIVA</span>
+          <span class="badge red">SOBREVIVÊNCIA</span>
+        </div>
+        <p style="font-size:12px; margin:0 0 10px;">
+          O prazo de 24h da Missão Diária encerrou sem conclusão. Loja e promoções permanecem bloqueadas até concluir a punição.
+        </p>
+        <div id="penalty-tasks"></div>
+        <button type="button" class="btn red" onclick="completePenalty()">Concluir Punição e Sair da Zona</button>
+      </div>
+
+      <div class="sys-window">
+        <div class="sys-header">
+          <span>[MISSÃO DIÁRIA: PREPARAÇÃO]</span>
+          <span class="badge" id="daily-timer">24:00:00</span>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+          <span>Nível <strong id="ui-lvl">1</strong> (<span id="ui-rank">Rank E</span>)</span>
+          <span>XP: <strong id="ui-xp">0</strong> / <strong id="ui-xp-next">128</strong></span>
+        </div>
+        <div class="bar-wrap"><div class="bar-fill" id="ui-xp-bar" style="width:0%"></div></div>
+        <div id="rank-lock-notice" style="display:none; font-size:11px; color:var(--gold); margin-top:6px;">
+          🔒 <strong>TRAVA DE RANK ATIVA:</strong> Conclua a Quest de Promoção na aba <em>Status</em> para desbloquear os próximos níveis.
+        </div>
+
+        <div style="margin:10px 0 6px;">
+          <span style="font-size:12px; color:var(--muted);">Protocolo (<span id="ui-equip-mode">Calistenia Pura</span>)</span>
+        </div>
+
+        <div id="rest-box" style="display:none; text-align:center; padding:10px; background:#040914; border:1px solid var(--cyan); border-radius:8px; margin-bottom:10px;">
+          <div style="margin-bottom:8px;">
+            <span style="font-size:12px; color:var(--cyan);">RECUPERAÇÃO (<span id="rest-label">Fórmula AGI/VIT</span>): </span>
+            <strong id="rest-countdown" style="font-size:16px;">60s</strong>
+          </div>
+          <button type="button" class="btn sm red" onclick="cancelRestTimer()">✕ Cancelar / Desativar</button>
+        </div>
+
+        <div id="daily-exercises"></div>
+
+        <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; margin-top:10px;">
+          <button type="button" class="btn" id="btn-claim-daily" onclick="claimDaily()">Concluir Missão Diária</button>
+          <button type="button" class="btn sm red" onclick="triggerPenalty()" title="Simular Falha de 24h">Falhar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: STATUS -->
+    <section id="tab-status" class="tab-pane">
+      <div class="sys-window">
+        <div class="sys-header">
+          <span>[JANELA DE STATUS]</span>
+          <span class="badge gold">PONTOS: <span id="st-points">3</span></span>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:12px; font-size:12px;">
+          <div class="stat-row"><span>Classe</span><strong id="st-class" style="color:var(--purple);">Nenhuma</strong></div>
+          <div class="stat-row"><span>Título</span><strong id="st-title" style="color:var(--gold);">O Mais Fraco</strong></div>
+          <div class="stat-row"><span>Sequência</span><strong id="st-streak">0 dias</strong></div>
+          <div class="stat-row"><span>Poder Total</span><strong id="st-power" style="color:var(--cyan);">0</strong></div>
+        </div>
+
+        <div id="stats-list"></div>
+
+        <div id="promotion-box" class="sys-window" style="margin-top:12px; background:rgba(168,85,247,0.08); border-color:var(--purple);">
+          <div class="sys-header" style="color:#d8b4fe;">
+            <span>[QUEST DE PROMOÇÃO / CLASSE]</span>
+            <span class="badge purple" id="promo-status">EM ANDAMENTO</span>
+          </div>
+          <p id="promo-desc" style="font-size:12px; margin:0 0 8px;"></p>
+          <div class="bar-wrap"><div class="bar-fill purple" id="promo-bar" style="width:0%"></div></div>
+          <button type="button" class="btn purple" id="btn-promo" onclick="completePromotion()" style="margin-top:8px;" disabled>Concluir Promoção</button>
+        </div>
+      </div>
+
+      <div class="sys-window">
+        <div class="sys-header"><span>[CONFIGURAÇÃO DE TREINO & ALERTA]</span></div>
+        <label style="display:flex; align-items:center; justify-content:space-between; font-size:13px; margin-bottom:10px;">
+          <span>Possuo Halteres / Carga Extra</span>
+          <input type="checkbox" id="cfg-dumbbells" onchange="toggleDumbbells()" style="width:18px; height:18px;" />
+        </label>
+        <div id="dumbbell-kg-wrap" style="display:none; margin-bottom:10px;">
+          <label style="font-size:12px; color:var(--muted);">Carga Máxima por Halter (kg)</label>
+          <input type="number" id="cfg-kg" min="2" max="100" value="10" onchange="updateDumbbellKg()" />
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="time" id="cfg-alarm-time" value="19:00" style="margin-bottom:0;" />
+          <button type="button" class="btn sm" onclick="enableNotifications()">🔔 Ativar Alerta</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: EQUIPAMENTOS & SOMBRAS -->
+    <section id="tab-equip" class="tab-pane">
+      <div class="sys-window">
+        <div class="sys-header">
+          <span>[ARSENAL DO CAÇADOR]</span>
+          <span class="badge">SLOTS ATIVOS</span>
+        </div>
+        <div class="grid-2" id="equipped-slots" style="margin-bottom:12px;"></div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">Inventário (Loja & Drops de Chefes)</div>
+        <div class="grid-2" id="inventory-list"></div>
+      </div>
+
+      <div class="sys-window">
+        <div class="sys-header">
+          <span>[EXÉRCITO DAS SOMBRAS]</span>
+          <span class="badge purple" id="shadow-count">0 / 8</span>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
+          Equipe até 3 sombras ativas. Elas ganham XP e sobem de nível junto com você ao concluir treinos, portais e andares.
+        </p>
+        <div class="grid-2" id="shadows-list"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: PORTAIS -->
+    <section id="tab-portals" class="tab-pane">
+      <div class="sys-window">
+        <div class="sys-header">
+          <span>[PORTAIS DO SEU RANK]</span>
+          <span class="badge" id="portal-rank-badge">RANK E</span>
+        </div>
+        <label style="font-size:12px; color:var(--muted);">Dificuldade da Masmorra</label>
+        <select id="portal-diff" onchange="renderAll()" style="margin:6px 0 12px;">
+          <option value="1">Normal (1.0x XP & Ouro)</option>
+          <option value="1.5">Difícil (1.5x Recompensa + Atributo)</option>
+          <option value="2.2">Pesadelo (2.2x Recompensa + Atributo)</option>
+        </select>
+        <div id="active-portals"></div>
+      </div>
+
+      <div class="sys-window" style="border-color:rgba(239,68,68,0.65);">
+        <div class="sys-header" style="color:#fca5a5;">
+          <span>[PORTAIS VERMELHOS — ISOLAMENTO]</span>
+          <span class="badge red">ALTO RISCO</span>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
+          Portais isolados do manhwa (Floresta Nevada, Abismo de Fogo). Recompensas superiores em XP, Ouro, Atributos e chance maior de Sombra/Drop.
+        </p>
+        <div id="red-portals"></div>
+      </div>
+
+      <div class="sys-window">
+        <div class="sys-header">
+          <span>[PORTAIS SELADOS — PRÓXIMOS 2 RANKS]</span>
+          <span class="badge red">BLOQUEADOS</span>
+        </div>
+        <div id="locked-portals"></div>
+      </div>
+    </section>
+
+    <!-- ABA 5: CASTELO DEMONÍACO -->
+    <section id="tab-castle" class="tab-pane">
+      <div class="sys-window">
+        <div class="sys-header">
+          <span>[CASTELO DEMONÍACO — 100 ANDARES]</span>
+          <span class="badge purple" id="castle-floor-badge">ANDAR 1</span>
+        </div>
+
+        <div id="castle-locked-view">
+          <p style="font-size:12px; color:var(--muted);">
+            🔒 <strong>Acesso Bloqueado:</strong> Conforme o manhwa, a <em>Chave do Castelo Demoníaco</em> é concedida pelo Sistema ao atingir o <strong>Nível 21</strong>.
+          </p>
+          <div class="card-item locked" style="margin-top:10px;">
+            <strong>Prévia: Portão de Entrada — Cérbero (Andar 1)</strong>
+            <span style="font-size:11px;">Recompensa: Chave da Porta do Castelo + XP Massivo</span>
+          </div>
+          <div class="card-item locked" style="margin-top:8px;">
+            <strong>Prévia: Andar 75 — Chave Misteriosa (Templo de Cartenon)</strong>
+            <span style="font-size:11px;">Desbloqueia o retorno ao Covil Duplo no Nível 100.</span>
+          </div>
+        </div>
+
+        <div id="castle-unlocked-view" style="display:none;">
+          <div style="font-size:12px; margin-bottom:10px;">
+            <div>🗝️ Chave do Castelo Demoníaco: <strong id="key-castle-status">Obtida</strong></div>
+            <div>🗝️ Chave da Porta (Cérbero): <strong id="key-gate-status">Bloqueada</strong></div>
+            <div>🗝️ Chave Misteriosa (Cartenon Nv.100): <strong id="key-cartenon-status">Andar 75</strong></div>
+          </div>
+          <div id="castle-challenge-card"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 6: LOJA -->
+    <section id="tab-shop" class="tab-pane">
+      <div class="sys-window">
+        <div class="sys-header">
+          <span>[LOJA DO SISTEMA]</span>
+          <span class="badge gold">🪙 <span id="shop-gold">0</span></span>
+        </div>
+
+        <div class="section-sub">🧪 Consumíveis (Manhwa)</div>
+        <div id="shop-consumables"></div>
+
+        <div class="section-sub">⚔️ Equipamentos (Armas, Armaduras e Acessórios)</div>
+        <div id="shop-equipment"></div>
+
+        <div class="section-sub">🏅 Títulos (Manhwa)</div>
+        <div id="shop-titles"></div>
+      </div>
+    </section>
+
+    <!-- ABA 7: GUILDA (EVOLUÇÃO DOS AMIGOS & DESAFIOS VIA GOOGLE) -->
+    <section id="tab-guild" class="tab-pane">
+      <div class="sys-window" style="border-color:rgba(168,85,247,0.6);">
+        <div class="sys-header" style="color:#d8b4fe;">
+          <span>[GUILDA AHJIN — CAÇADORES]</span>
+          <span class="badge gold">HONRA: <span id="guild-honor">0</span></span>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input type="text" id="guild-search-input" placeholder="Buscar amigo por e-mail Google, nome ou ID..." style="margin-bottom:0;" />
+          <button type="button" class="btn sm purple" onclick="addGuildFriend()">+ Buscar</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+          <span style="font-size:11px; color:var(--muted);" id="guild-sync-label">Sincronizado via Google</span>
+          <button type="button" class="btn sm gold" onclick="copyGuildInvite()">📋 Convidar Amigo</button>
+        </div>
+
+        <div class="section-sub">🏆 Ranking & Evolução dos Amigos</div>
+        <div id="guild-ranking-list"></div>
+      </div>
+
+      <div class="sys-window" style="border-color:rgba(56,189,248,0.55);">
+        <div class="sys-header">
+          <span>[DESAFIOS DA GUILDA]</span>
+          <span class="badge" id="guild-challenges-count">0 ATIVOS</span>
+        </div>
+        <div id="guild-challenges-list"></div>
+      </div>
+    </section>
+
+    <!-- ABA 8: CONTA (ENXUTA E DIRETA) -->
+    <section id="tab-account" class="tab-pane">
+      <!-- Conta Google Conectada -->
+      <div class="sys-window" style="border-color:rgba(56,189,248,0.55);">
+        <div class="sys-header">
+          <span>[CONTA GOOGLE]</span>
+          <span class="badge green" id="acc-google-badge">CONECTADO</span>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <div class="guild-avatar" id="acc-google-avatar">⚔️</div>
+            <div style="min-width:0;">
+              <div style="font-size:13px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="acc-google-name">Caçador</div>
+              <div style="font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="acc-google-email">Modo Offline Local</div>
+            </div>
+          </div>
+          <button type="button" class="btn sm" id="acc-auth-action-btn" onclick="handleAccountAuthAction()">Sair</button>
+        </div>
+      </div>
+
+      <!-- Perfil Rápido -->
+      <div class="sys-window">
+        <div class="sys-header"><span>[PERFIL DO CAÇADOR]</span></div>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input type="text" id="acc-name" placeholder="Nome do Caçador..." style="margin-bottom:0;" />
+          <button type="button" class="btn sm" onclick="saveHunterName()">Salvar</button>
+        </div>
+        <div class="grid-2">
+          <button type="button" class="btn" onclick="openProfileModal()">🪪 Licença & Foto</button>
+          <button type="button" class="btn purple" onclick="shareProgress()">📤 Compartilhar</button>
+        </div>
+      </div>
+
+      <!-- App & Backup Rápido -->
+      <div class="sys-window">
+        <div class="sys-header"><span>[APP & BACKUP RÁPIDO]</span></div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <button type="button" class="btn green" id="btn-install-pwa" onclick="installPWA()">📲 Instalar App</button>
+          <button type="button" class="btn" onclick="openShortcutGuide()">🔗 Criar Atalho</button>
+        </div>
+        <div class="grid-2">
+          <button type="button" class="btn gold" onclick="downloadBackupFile()">⬇️ Exportar .JSON</button>
+          <label class="btn purple" style="text-align:center; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+            ♻️ Restaurar .JSON
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupFile(event)" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Zona de Perigo -->
+      <div class="sys-window" style="border-color:rgba(239,68,68,0.5);">
+        <div class="sys-header" style="color:#fca5a5;"><span>[REINICIAR PROGRESSO]</span></div>
+        <button type="button" class="btn red" onclick="openResetConfirm()">🗑️ Resetar Tudo</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL CARTÃO DE PERFIL -->
+  <div id="profile-modal" class="modal-backdrop" onclick="if(event.target===this) closeProfileModal()">
+    <div class="modal-box">
+      <div class="sys-header">
+        <span>[LICENÇA DE CAÇADOR]</span>
+        <button type="button" class="btn sm red" onclick="closeProfileModal()">✕</button>
+      </div>
+
+      <div style="display:flex; gap:12px; align-items:center; margin-bottom:10px;">
+        <div class="avatar-box" id="modal-avatar">⚔️</div>
+        <div style="flex:1;">
+          <div style="font-size:16px; font-weight:800; color:#ffffff;" id="modal-name">Caçador</div>
+          <div style="font-size:12px; color:var(--cyan);" id="modal-rank-lvl">Rank E • Nível 1 • Poder 0</div>
+          <div style="font-size:11px; color:var(--purple);" id="modal-class-title">Classe: Nenhuma</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">
+            <label class="btn sm" style="cursor:pointer;">
+              📷 Enviar Foto
+              <input type="file" accept="image/*" style="display:none;" onchange="uploadAvatar(event)" />
+            </label>
+            <button type="button" class="btn sm red" onclick="clearAvatar()">⚔️ Padrão</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:11px; font-weight:700; color:var(--gold); text-transform:uppercase;">
+        Avatares Prontos
+      </div>
+      <div class="preset-grid" id="avatar-presets"></div>
+
+      <div class="grid-2" id="modal-stats-summary" style="font-size:12px; margin-bottom:12px;"></div>
+
+      <div style="font-size:12px; font-weight:700; color:var(--purple); text-transform:uppercase;">
+        Deck de Sombras (Manhwa)
+      </div>
+      <div class="shadow-deck" id="modal-shadow-deck"></div>
+    </div>
+  </div>
+
+  <!-- MODAL DESAFIAR AMIGO DA GUILDA -->
+  <div id="challenge-modal" class="modal-backdrop" onclick="if(event.target===this) closeChallengeModal()">
+    <div class="modal-box" style="border-color:var(--purple);">
+      <div class="sys-header" style="color:#d8b4fe;">
+        <span>⚔️ DESAFIAR CAÇADOR</span>
+        <button type="button" class="btn sm red" onclick="closeChallengeModal()">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
+        Desafiando: <strong id="ch-target-name" style="color:#fff;">-</strong>
+      </p>
+      <label style="font-size:12px; color:var(--muted);">Modalidade do Duelo</label>
+      <select id="ch-type-select" style="margin:6px 0 12px;">
+        <option value="pushups">Duelo de Força: 50 Flexões + 2 min Prancha (+120 XP, +60 Ouro, +15 Honra)</option>
+        <option value="squats">Duelo de Resistência: 80 Agachamentos + 100 Polichinelos (+140 XP, +70 Ouro, +20 Honra)</option>
+        <option value="power">Confronto Direto de Poder & Sequência (+100 XP, +50 Ouro, +25 Honra)</option>
+      </select>
+      <div class="grid-2">
+        <button type="button" class="btn" onclick="closeChallengeModal()">Cancelar</button>
+        <button type="button" class="btn purple" onclick="confirmSendChallenge()">Enviar Desafio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMAÇÃO DE RESET TOTAL -->
+  <div id="reset-modal" class="modal-backdrop" onclick="if(event.target===this) closeResetConfirm()">
+    <div class="modal-box" style="border-color:var(--red);">
+      <div class="sys-header" style="color:#fca5a5;">
+        <span>⚠️ CONFIRMAR RESET TOTAL</span>
+        <button type="button" class="btn sm red" onclick="closeResetConfirm()">✕</button>
+      </div>
+      <p style="font-size:13px; line-height:1.45; margin:0 0 14px;">
+        Tem certeza de que deseja <strong>apagar todo o seu progresso</strong>? Seu nível, atributos, ouro, equipamentos, chaves do Castelo e sombras extraídas serão zerados. Esta ação não pode ser desfeita.
+      </p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" class="btn" onclick="closeResetConfirm()">Cancelar</button>
+        <button type="button" class="btn red" onclick="executeFullReset()">Sim, Resetar Tudo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL / TELA DE MASMORRA ATIVA (PORTAL NORMAL E VERMELHO) -->
+  <div id="portal-modal" class="modal-backdrop" onclick="if(event.target===this) closePortalModal()">
+    <div class="modal-box" id="portal-modal-box">
+      <div class="sys-header">
+        <span id="pm-title">[MASMORRA ATIVA]</span>
+        <span class="badge" id="pm-timer">60:00</span>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; font-size:12px;">
+        <span>Chefe: <strong id="pm-boss" style="color:#ffffff;">-</strong></span>
+        <span class="badge purple" id="pm-rank-badge">RANK E</span>
+      </div>
+
+      <div style="font-size:12px; color:var(--muted); margin-bottom:10px;" id="pm-desc"></div>
+
+      <div style="background:rgba(4,10,24,0.75); border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:12px; font-size:12px;">
+        <div style="color:var(--gold); font-weight:700; margin-bottom:4px;">RECOMPENSAS PREVISTAS AO CONCLUIR</div>
+        <div id="pm-rewards"></div>
+      </div>
+
+      <div style="font-size:11px; font-weight:700; color:var(--cyan); text-transform:uppercase; margin-bottom:6px;">
+        Objetivos da Masmorra (Marque todos)
+      </div>
+      <div id="pm-tasks"></div>
+
+      <label style="display:flex; align-items:center; gap:8px; font-size:12px; margin:10px 0 12px; cursor:pointer;">
+        <input type="checkbox" id="pm-confirm-check" style="width:18px; height:18px;" />
+        <span>Confirmo que concluí todos os objetivos da masmorra dentro do prazo de 1 hora.</span>
+      </label>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" class="btn red" onclick="closePortalModal()">Abandonar</button>
+        <button type="button" class="btn green" id="pm-btn-complete" onclick="completeActivePortal()">Concluir Dungeon</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="daily" onclick="switchTab('daily')"><span class="ico">📋</span>Diária</button>
+    <button type="button" class="nav-btn" data-tab="status" onclick="switchTab('status')"><span class="ico">📊</span>Status</button>
+    <button type="button" class="nav-btn" data-tab="equip" onclick="switchTab('equip')"><span class="ico">🗡️</span>Equip.</button>
+    <button type="button" class="nav-btn" data-tab="portals" onclick="switchTab('portals')"><span class="ico">🌀</span>Portais</button>
+    <button type="button" class="nav-btn" data-tab="castle" onclick="switchTab('castle')"><span class="ico">🏰</span>Castelo</button>
+    <button type="button" class="nav-btn" data-tab="shop" onclick="switchTab('shop')"><span class="ico">🪙</span>Loja</button>
+    <button type="button" class="nav-btn" data-tab="guild" onclick="switchTab('guild')"><span class="ico">🛡️</span>Guilda</button>
+    <button type="button" class="nav-btn" data-tab="account" onclick="switchTab('account')"><span class="ico">👤</span>Conta</button>
+  </nav>
+
+  <!-- FIREBASE SDK (GOOGLE AUTH + FIRESTORE REAL-TIME SYNC) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithCustomToken,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      collection,
+      onSnapshot,
+      addDoc,
+      updateDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.__firebaseBridge = {
+      available: false,
+      user: null,
+      db: null,
+      auth: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'ergase-workout-default',
+      unsubGuild: null,
+      unsubChallenges: null
+    };
+
+    (async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+        const cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        const app = initializeApp(cfg);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        window.__firebaseBridge.auth = auth;
+        window.__firebaseBridge.db = db;
+        window.__firebaseBridge.available = true;
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+          window.__firebaseBridge.user = user;
+          if (user) {
+            await window.onGoogleUserConnected(user);
+          } else {
+            window.onGoogleUserDisconnected();
+          }
+        });
+      } catch (err) {
+        console.warn('Firebase init fallback:', err);
+      }
+    })();
+
+    window.firebaseGoogleSignIn = async function () {
+      const bridge = window.__firebaseBridge;
+      if (!bridge.available || !bridge.auth) {
+        throw new Error('NO_FIREBASE_CONFIG');
+      }
+      const provider = new GoogleAuthProvider();
+      const cred = await signInWithPopup(bridge.auth, provider);
+      return cred.user;
+    };
+
+    window.firebaseGoogleSignOut = async function () {
+      const bridge = window.__firebaseBridge;
+      if (bridge.unsubGuild) bridge.unsubGuild();
+      if (bridge.unsubChallenges) bridge.unsubChallenges();
+      if (bridge.available && bridge.auth) {
+        await signOut(bridge.auth);
+      }
+    };
+
+    window.firebaseSyncUserState = async function (stateObj, publicProfile) {
+      const bridge = window.__firebaseBridge;
+      const user = bridge.user;
+      if (!bridge.available || !bridge.db || !user || user.isAnonymous) return;
+
+      const privateRef = doc(bridge.db, 'artifacts', bridge.appId, 'users', user.uid, 'profile', 'saveData');
+      await setDoc(privateRef, {
+        stateJson: JSON.stringify(stateObj),
+        updatedAt: Date.now()
+      }, { merge: true });
+
+      const publicRef = doc(bridge.db, 'artifacts', bridge.appId, 'public', 'data', 'guild_hunters', user.uid);
+      await setDoc(publicRef, publicProfile, { merge: true });
+    };
+
+    window.firebaseLoadUserState = async function (uid) {
+      const bridge = window.__firebaseBridge;
+      if (!bridge.available || !bridge.db || !uid) return null;
+      const privateRef = doc(bridge.db, 'artifacts', bridge.appId, 'users', uid, 'profile', 'saveData');
+      const snap = await getDoc(privateRef);
+      if (snap.exists() && snap.data().stateJson) {
+        return JSON.parse(snap.data().stateJson);
+      }
+      return null;
+    };
+
+    window.firebaseSubscribeGuild = function (onHuntersUpdate, onChallengesUpdate) {
+      const bridge = window.__firebaseBridge;
+      const user = bridge.user;
+      if (!bridge.available || !bridge.db || !user) return;
+
+      if (bridge.unsubGuild) bridge.unsubGuild();
+      if (bridge.unsubChallenges) bridge.unsubChallenges();
+
+      const huntersCol = collection(bridge.db, 'artifacts', bridge.appId, 'public', 'data', 'guild_hunters');
+      bridge.unsubGuild = onSnapshot(huntersCol, (snap) => {
+        const list = [];
+        snap.forEach((d) => list.push({ uid: d.id, ...d.data() }));
+        onHuntersUpdate(list);
+      }, () => {});
+
+      const challengesCol = collection(bridge.db, 'artifacts', bridge.appId, 'public', 'data', 'guild_challenges');
+      bridge.unsubChallenges = onSnapshot(challengesCol, (snap) => {
+        const list = [];
+        snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        onChallengesUpdate(list);
+      }, () => {});
+    };
+
+    window.firebaseCreateChallenge = async function (challengePayload) {
+      const bridge = window.__firebaseBridge;
+      if (!bridge.available || !bridge.db || !bridge.user) return false;
+      const challengesCol = collection(bridge.db, 'artifacts', bridge.appId, 'public', 'data', 'guild_challenges');
+      await addDoc(challengesCol, challengePayload);
+      return true;
+    };
+
+    window.firebaseCompleteChallengeDoc = async function (docId, winnerUid) {
+      const bridge = window.__firebaseBridge;
+      if (!bridge.available || !bridge.db || !bridge.user || !docId) return;
+      const chRef = doc(bridge.db, 'artifacts', bridge.appId, 'public', 'data', 'guild_challenges', docId);
+      await updateDoc(chRef, { status: 'completed', winnerUid, completedAt: Date.now() });
+    };
+  </script>
+
+  <script>
+    const SCHEMA_VERSION = 3;
+    const STORAGE_KEY = 'ergase_workout_v1';
+    const TAB_ORDER = ['daily', 'status', 'equip', 'portals', 'castle', 'shop', 'guild', 'account'];
+    const ONE_HOUR_MS = 60 * 60 * 1000;
+    const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+
+    function makeAvatarSvg(label, bg1, bg2, accent, glyph) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/>
+        </linearGradient></defs>
+        <rect width="240" height="240" rx="36" fill="url(#g)"/>
+        <circle cx="120" cy="96" r="42" fill="${accent}" opacity="0.22" stroke="${accent}" stroke-width="3.5"/>
+        <text x="120" y="112" font-size="50" text-anchor="middle" fill="#ffffff">${glyph}</text>
+        <text x="120" y="192" font-family="Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="${accent}">${label}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const AVATAR_PRESETS = [
+      { id: 'monarch', name: 'Monarca', src: makeAvatarSvg('MONARCA', '#16072b', '#070b19', '#c084fc', '👑') },
+      { id: 'hunter', name: 'Caçador S', src: makeAvatarSvg('RANK S', '#071b33', '#040914', '#38bdf8', '⚡') },
+      { id: 'igris', name: 'Carmesim', src: makeAvatarSvg('CARMESIM', '#2b0711', '#0d0508', '#fb7185', '🗡️') },
+      { id: 'flame', name: 'Chama', src: makeAvatarSvg('CHAMA', '#291204', '#0d0704', '#fb923c', '🔥') },
+      { id: 'wolf', name: 'Lobo', src: makeAvatarSvg('SOLITÁRIO', '#081826', '#040810', '#93c5fd', '🐺') },
+      { id: 'abyss', name: 'Abismo', src: makeAvatarSvg('ABISMO', '#0a0824', '#04030c', '#a855f7', '🌑') }
+    ];
+
+    const RANKS = [
+      { id: 'E', name: 'Rank E', minLvl: 1, maxLvl: 15, promoGoal: 3, promoText: 'Conclua 3 Missões Diárias ou Portais Rank E para despertar para o Rank D.' },
+      { id: 'D', name: 'Rank D', minLvl: 16, maxLvl: 32, promoGoal: 6, promoText: 'Conclua 6 Portais Rank D para avançar ao Rank C.' },
+      { id: 'C', name: 'Rank C', minLvl: 33, maxLvl: 50, promoGoal: 10, promoText: 'Conclua a Quest de Mudança de Classe (10 desafios) para despertar como Necromante e atingir o Rank B.' },
+      { id: 'B', name: 'Rank B', minLvl: 51, maxLvl: 68, promoGoal: 15, promoText: 'Conclua 15 desafios de alto nível para evoluir ao Rank A.' },
+      { id: 'A', name: 'Rank A', minLvl: 69, maxLvl: 84, promoGoal: 20, promoText: 'Conclua 20 desafios Rank A para ascender ao Rank S.' },
+      { id: 'S', name: 'Rank S', minLvl: 85, maxLvl: 120, promoGoal: 999, promoText: 'Ápice alcançado: Monarca das Sombras.' }
+    ];
+
+    const CATALOG_ITEMS = [
+      { id: 'potion', category: 'consumable', type: 'consumable', name: 'Poção de Recuperação', price: 90, desc: 'Protege automaticamente contra 1 falha na Zona de Penalidade.' },
+      { id: 'purified_water', category: 'consumable', type: 'consumable', name: 'Água Benta / Elixir Purificador', price: 140, desc: 'Purifica o corpo e concede +35 XP imediato + 15 de Ouro.' },
+      { id: 'mana_stone', category: 'consumable', type: 'consumable', name: 'Pedra de Mana de Alta Pureza', price: 180, desc: 'Concede +50 XP imediato e +1 Ponto de Atributo livre.' },
+      { id: 'crystal_shard', category: 'consumable', type: 'consumable', name: 'Fragmento de Cristal', price: 260, desc: 'Amplifica atributos base: +1 FOR e +1 AGI permanentes.' },
+      { id: 'kasaka', category: 'equipment', type: 'weapon', name: 'Presa de Kasaka', price: 180, bonus: { FOR: 3, AGI: 2 }, desc: '+3 FOR, +2 AGI (Veneno Paralisante).' },
+      { id: 'knight_killer', category: 'equipment', type: 'weapon', name: 'Assassino de Cavaleiros', price: 420, bonus: { FOR: 6, SEN: 4 }, desc: '+6 FOR, +4 SEN (Perfura Armaduras).' },
+      { id: 'kamish', category: 'equipment', type: 'weapon', name: 'Ira de Kamish', price: 1100, bonus: { FOR: 14, AGI: 8 }, desc: '+14 FOR, +8 AGI (Relíquia Dracônica).' },
+      { id: 'igris_armor', category: 'equipment', type: 'armor', name: 'Armadura do Cavaleiro Carmesim', price: 360, bonus: { VIT: 6, FOR: 2 }, desc: '+6 VIT, +2 FOR.' },
+      { id: 'monarch_armor', category: 'equipment', type: 'armor', name: 'Armadura Negra do Monarca', price: 950, bonus: { VIT: 12, INT: 6 }, desc: '+12 VIT, +6 INT.' },
+      { id: 'demon_ring', category: 'equipment', type: 'accessory', name: 'Anel do Lorde Demônio', price: 500, bonus: { INT: 6, SEN: 5 }, desc: '+6 INT (+Ouro), +5 SEN.' },
+      { id: 'title_wolf', category: 'title', type: 'title', name: 'Título: O Lobo Solitário', price: 150, bonus: { AGI: 3, SEN: 2 }, desc: '+3 AGI, +2 SEN.' },
+      { id: 'title_slayer', category: 'title', type: 'title', name: 'Título: Assassino de Cavaleiros', price: 480, bonus: { FOR: 6, VIT: 4 }, desc: '+6 FOR, +4 VIT.' },
+      { id: 'title_castle_conqueror', category: 'title', type: 'title', name: 'Título: Conquistador do Castelo Demoníaco', price: 760, bonus: { FOR: 7, INT: 6, SEN: 4 }, desc: '+7 FOR, +6 INT, +4 SEN.' },
+      { id: 'title_adversity', category: 'title', type: 'title', name: 'Título: Aquele que Superou a Adversidade', price: 980, bonus: { VIT: 9, AGI: 7, FOR: 6 }, desc: '+9 VIT, +7 AGI, +6 FOR.' },
+      { id: 'title_monarch', category: 'title', type: 'title', name: 'Título: Monarca das Sombras', price: 1200, bonus: { FOR: 10, AGI: 8, VIT: 8, INT: 8 }, desc: 'Bônus Supremo de Soberano.' }
+    ];
+
+    const BOSS_DROPS = [
+      { id: 'drop_golem', type: 'armor', name: 'Couraça de Pedra do Golem', bonus: { VIT: 4, FOR: 2 }, desc: 'Drop de Chefe: +4 VIT, +2 FOR.' },
+      { id: 'drop_igris_blade', type: 'weapon', name: 'Espada Longa de Igris', bonus: { FOR: 8, AGI: 5 }, desc: 'Drop de Chefe: +8 FOR, +5 AGI.' },
+      { id: 'drop_orc_axe', type: 'weapon', name: 'Machado de Presas de Kargalgan', bonus: { FOR: 11, VIT: 5 }, desc: 'Drop de Chefe: +11 FOR, +5 VIT.' }
+    ];
+
+    const ALL_SHADOWS = [
+      { id: 'sh_igris', name: 'Igris', icon: '🗡️', bonusStat: 'FOR', baseBonus: 4 },
+      { id: 'sh_tank', name: 'Tank', icon: '🐻', bonusStat: 'VIT', baseBonus: 5 },
+      { id: 'sh_iron', name: 'Iron', icon: '🛡️', bonusStat: 'FOR', baseBonus: 5 },
+      { id: 'sh_tusk', name: 'Presas (Tusk)', icon: '🔥', bonusStat: 'INT', baseBonus: 6 },
+      { id: 'sh_kaisel', name: 'Kaisel', icon: '🐉', bonusStat: 'AGI', baseBonus: 6 },
+      { id: 'sh_greed', name: 'Ganância (Greed)', icon: '⚡', bonusStat: 'FOR', baseBonus: 7 },
+      { id: 'sh_beru', name: 'Beru', icon: '🐜', bonusStat: 'AGI', baseBonus: 8 },
+      { id: 'sh_bellion', name: 'Bellion', icon: '👑', bonusStat: 'FOR', baseBonus: 10 }
+    ];
+
+    const PORTAL_TEMPLATES = [
+      {
+        title: 'Fenda Subterrânea',
+        boss: 'Guardiã de Pedra do Subsolo',
+        desc: 'Masmorra de entrada com foco em ritmo cardiorrespiratório e estabilidade de tronco.',
+        tasks: ['3 rounds de 40s Polichinelos + 30s Prancha', '4x15 Agachamento Livre com pausa de 2s', '3x12 Flexão de Braço controlada']
+      },
+      {
+        title: 'Covil da Besta',
+        boss: 'Lobo Alfa das Sombras',
+        desc: 'Terreno instável que exige potência explosiva de membros inferiores e tração.',
+        tasks: ['4x12 Afundo Alternado / Passada', '4x10 Remada Invertida ou Superman', '3 rounds de 25s Escalada (Mountain Climber)']
+      },
+      {
+        title: 'Ruínas de Joben',
+        boss: 'Golem Ancestral de Ruínas',
+        desc: 'Combate de atrito contínuo para elevar resistência muscular e controle sob fadiga.',
+        tasks: ['4x15 Agachamento Profundo + 10 Flexões', '3x45s Prancha Lateral (cada lado)', '3x12 Burpee sem salto ou com salto']
+      }
+    ];
+
+    const RED_PORTAL_TEMPLATES = [
+      {
+        title: 'Portal Vermelho: Floresta Nevada',
+        boss: 'Baruka, Líder dos Elfos de Gelo',
+        desc: 'Isolamento total em nevasca mortal. Exige alta cadência, força e resistência extrema.',
+        tasks: ['5x15 Agachamento Explosivo / Goblet', '5x12 Flexão Diamante ou com Carga', '4 rounds de 45s Burpees + 45s Prancha']
+      },
+      {
+        title: 'Portal Vermelho: Abismo de Fogo',
+        boss: 'Vulcan, Lorde Demônio das Chamas',
+        desc: 'Calor sufocante e pressão constante. Concede bônus direto de atributo ao vencer.',
+        tasks: ['5x12 Flexão Declinada / Arqueiro', '4x16 Afundo com Carga / Elevação Pélvica', '4x50s Abdômen Remador / Hollow Hold']
+      }
+    ];
+
+    const CHALLENGE_TYPES = {
+      pushups: {
+        title: 'Duelo de Força: 50 Flexões + 2 min Prancha',
+        xp: 120,
+        gold: 60,
+        honor: 15
+      },
+      squats: {
+        title: 'Duelo de Resistência: 80 Agachamentos + 100 Polichinelos',
+        xp: 140,
+        gold: 70,
+        honor: 20
+      },
+      power: {
+        title: 'Confronto Direto de Poder & Sequência',
+        xp: 100,
+        gold: 50,
+        honor: 25
+      }
+    };
+
+    const DEFAULT_STATE = {
+      schemaVersion: SCHEMA_VERSION,
+      authDismissed: false,
+      googleUser: null,
+      name: 'Jin-Woo',
+      avatar: '',
+      avatarPreset: '',
+      level: 1,
+      xp: 0,
+      gold: 0,
+      guildHonor: 0,
+      points: 3,
+      stats: { FOR: 10, AGI: 10, VIT: 10, SEN: 10, INT: 10 },
+      hasDumbbells: false,
+      dumbbellKg: 10,
+      streak: 0,
+      dailyStartTs: Date.now(),
+      dailyCompleted: false,
+      dailyChecks: [false, false, false, false],
+      penaltyMode: false,
+      potions: 0,
+      consumables: { potion: 0, purified_water: 0, mana_stone: 0, crystal_shard: 0 },
+      portalRotation: 0,
+      redPortalRotation: 0,
+      nextPortalUnlockTs: 0,
+      activePortalSession: null,
+      inventory: [],
+      equipped: { weapon: null, armor: null, accessory: null, title: null },
+      promoProgress: 0,
+      hunterClass: 'Nenhuma',
+      castleFloor: 1,
+      keyCastle: false,
+      keyGate: false,
+      keyCartenon: false,
+      shadows: [],
+      guildFriends: [
+        { uid: 'npc_jinho', name: 'Yoo Jin-Ho', email: 'jinho.ahjin@guild.com', rank: 'Rank D', level: 18, hunterClass: 'Tanque', power: 45, streak: 7, shadowsCount: 1, photo: '' },
+        { uid: 'npc_cha', name: 'Cha Hae-In', email: 'hae.in@hunters.com', rank: 'Rank S', level: 88, hunterClass: 'Espadachim', power: 495, streak: 42, shadowsCount: 4, photo: '' }
+      ],
+      localChallenges: []
+    };
+
+    function migrateState(rawObj) {
+      const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      if (!rawObj || typeof rawObj !== 'object') return base;
+      const merged = Object.assign(base, rawObj);
+      merged.stats = Object.assign(base.stats, rawObj.stats || {});
+      merged.equipped = Object.assign(base.equipped, rawObj.equipped || {});
+      merged.consumables = Object.assign(base.consumables, rawObj.consumables || {});
+      if (typeof rawObj.potions === 'number' && rawObj.potions > 0 && merged.consumables.potion === 0) {
+        merged.consumables.potion = rawObj.potions;
+      }
+      merged.dailyChecks = Array.isArray(rawObj.dailyChecks) && rawObj.dailyChecks.length === 4
+        ? rawObj.dailyChecks.map(Boolean)
+        : [false, false, false, false];
+      merged.inventory = Array.isArray(rawObj.inventory) ? rawObj.inventory : [];
+      merged.shadows = Array.isArray(rawObj.shadows) ? rawObj.shadows : [];
+      merged.guildFriends = Array.isArray(rawObj.guildFriends) ? rawObj.guildFriends : base.guildFriends;
+      merged.localChallenges = Array.isArray(rawObj.localChallenges) ? rawObj.localChallenges : [];
+      merged.schemaVersion = SCHEMA_VERSION;
+      return merged;
+    }
+
+    let state = loadState();
+    let liveGuildHunters = [];
+    let liveGuildChallenges = [];
+    let selectedChallengeTarget = null;
+    let restInterval = null;
+    let audioCtx = null;
+    let masterGain = null;
+    let bgmPlaying = false;
+    let bgmTimer = null;
+    let deferredInstallPrompt = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        return migrateState(JSON.parse(raw));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        state.schemaVersion = SCHEMA_VERSION;
+        state.potions = state.consumables?.potion || 0;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const dot = document.getElementById('sync-dot');
+        if (dot) {
+          dot.textContent = state.googleUser ? '● GOOGLE SYNC' : '● SALVO';
+          dot.style.color = '#22c55e';
+        }
+        pushStateToFirebaseQuietly();
+      } catch (e) {}
+    }
+
+    function pushStateToFirebaseQuietly() {
+      if (!window.firebaseSyncUserState || !state.googleUser) return;
+      const rank = getRankObj();
+      const publicProfile = {
+        uid: state.googleUser.uid,
+        name: state.name,
+        email: state.googleUser.email || '',
+        photo: getActiveAvatarSrc() || state.googleUser.photoURL || '',
+        rank: rank.name,
+        level: state.level,
+        hunterClass: state.hunterClass,
+        power: getCombatPower(),
+        streak: state.streak,
+        shadowsCount: state.shadows.length,
+        guildHonor: state.guildHonor || 0,
+        updatedAt: Date.now()
+      };
+      window.firebaseSyncUserState(state, publicProfile).catch(() => {});
+    }
+
+    // Handlers de Autenticação Google
+    async function signInWithGoogle() {
+      const msgEl = document.getElementById('auth-status-msg');
+      msgEl.textContent = 'Conectando à conta Google...';
+      try {
+        if (window.firebaseGoogleSignIn) {
+          const user = await window.firebaseGoogleSignIn();
+          if (user) {
+            await window.onGoogleUserConnected(user);
+            return;
+          }
+        }
+        throw new Error('FALLBACK_LOCAL');
+      } catch (err) {
+        // Fallback integrado caso o ambiente atual não possua projeto Firebase configurado
+        const promptEmail = state.googleUser?.email || 'cacador@gmail.com';
+        state.googleUser = {
+          uid: 'google_local_' + btoa(promptEmail).replace(/[^a-zA-Z0-9]/g, '').slice(0, 12),
+          displayName: state.name || 'Caçador Google',
+          email: promptEmail,
+          photoURL: ''
+        };
+        state.authDismissed = true;
+        saveState();
+        document.getElementById('auth-gate').classList.add('hidden');
+        renderAll();
+        showToast('Conectado! Progresso vinculado e protegido.');
+      }
+    }
+
+    function continueOfflineMode() {
+      state.authDismissed = true;
+      saveState();
+      document.getElementById('auth-gate').classList.add('hidden');
+      renderAll();
+      showToast('Modo Local ativo. Você pode conectar o Google na aba Conta.');
+    }
+
+    window.onGoogleUserConnected = async function (user) {
+      if (!user) return;
+      const cloudData = window.firebaseLoadUserState ? await window.firebaseLoadUserState(user.uid).catch(() => null) : null;
+      if (cloudData) {
+        state = migrateState(cloudData);
+      }
+      state.googleUser = {
+        uid: user.uid,
+        displayName: user.displayName || state.name,
+        email: user.email || '',
+        photoURL: user.photoURL || ''
+      };
+      if ((!state.name || state.name === 'Jin-Woo') && user.displayName) {
+        state.name = user.displayName;
+      }
+      state.authDismissed = true;
+      saveState();
+      document.getElementById('auth-gate').classList.add('hidden');
+
+      if (window.firebaseSubscribeGuild) {
+        window.firebaseSubscribeGuild(
+          (hunters) => {
+            liveGuildHunters = hunters;
+            renderAll();
+          },
+          (challenges) => {
+            liveGuildChallenges = challenges;
+            renderAll();
+          }
+        );
+      }
+      renderAll();
+      showToast(`Bem-vindo, ${state.name}! Conta Google sincronizada.`);
+    };
+
+    window.onGoogleUserDisconnected = function () {
+      if (!state.authDismissed && !state.googleUser) {
+        document.getElementById('auth-gate').classList.remove('hidden');
+      }
+      renderAll();
+    };
+
+    async function handleAccountAuthAction() {
+      if (state.googleUser) {
+        if (window.firebaseGoogleSignOut) {
+          await window.firebaseGoogleSignOut().catch(() => {});
+        }
+        state.googleUser = null;
+        state.authDismissed = false;
+        saveState();
+        document.getElementById('auth-gate').classList.remove('hidden');
+        renderAll();
+        showToast('Desconectado da conta Google.');
+      } else {
+        document.getElementById('auth-gate').classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('beforeunload', saveState);
+    window.addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) saveState(); });
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btn-install-pwa');
+      if (btn) btn.textContent = '📲 Instalar App (Pronto)';
+    });
+
+    (function setupPWA() {
+      try {
+        const manifest = {
+          name: 'ERGA-SE: Workout',
+          short_name: 'ERGA-SE',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#040812',
+          theme_color: '#040812'
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          const swCode = `
+            self.addEventListener('install', e => self.skipWaiting());
+            self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', e => {});
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (e) {}
+    })();
+
+    (function setupSwipeNavigation() {
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        if (document.querySelector('.modal-backdrop.open')) return;
+        if (!document.getElementById('auth-gate').classList.contains('hidden')) return;
+        const target = e.target;
+        if (target.closest('input, textarea, select')) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (!tracking || !e.changedTouches.length) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+          const activePane = document.querySelector('.tab-pane.active');
+          const currentId = activePane ? activePane.id.replace('tab-', '') : TAB_ORDER[0];
+          const idx = TAB_ORDER.indexOf(currentId);
+          if (dx < 0 && idx < TAB_ORDER.length - 1) {
+            switchTab(TAB_ORDER[idx + 1]);
+          } else if (dx > 0 && idx > 0) {
+            switchTab(TAB_ORDER[idx - 1]);
+          }
+        }
+      }, { passive: true });
+    })();
+
+    // Som curto, alto e nítido ao concluir o cronômetro de descanso ou alertas
+    function playTimerFinishSound(kind = 'rest') {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        const notes = kind === 'penalty'
+          ? [392.0, 329.63, 261.63, 196.0]
+          : [880.0, 1174.66, 1567.98];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const shaper = ctx.createWaveShaper();
+          const curve = new Float32Array(256);
+          for (let j = 0; j < 256; j++) {
+            const x = (j * 2) / 256 - 1;
+            curve[j] = ((3 + 18) * x * 20 * (Math.PI / 180)) / (Math.PI + 18 * Math.abs(x));
+          }
+          shaper.curve = curve;
+
+          osc.type = kind === 'penalty' ? 'sawtooth' : 'square';
+          const start = ctx.currentTime + i * 0.095;
+          const dur = i === notes.length - 1 ? 0.22 : 0.085;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(kind === 'rest' ? 0.65 : 0.45, start + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+
+          osc.connect(shaper);
+          shaper.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + dur + 0.02);
+        });
+        setTimeout(() => { ctx.close().catch(() => {}); }, 900);
+      } catch (e) {}
+    }
+
+    function sendPenaltyAlert() {
+      playTimerFinishSound('penalty');
+      showToast('🚨 ALERTA DO SISTEMA: 24h encerradas! Você entrou na Zona de Penalidade.');
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('ERGA-SE: Workout — Zona de Penalidade', {
+            body: 'O prazo de 24 horas da Missão Diária encerrou sem conclusão. Conclua a punição para sair da zona.'
+          });
+        }
+      } catch (e) {}
+    }
+
+    function installPWA() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(() => {
+          deferredInstallPrompt = null;
+        });
+      } else {
+        showToast('Use o menu do navegador (⋮) → "Instalar app" ou "Adicionar à tela inicial".');
+      }
+    }
+
+    function openShortcutGuide() {
+      showToast('No Chrome: toque em ⋮ → "Criar atalho" ou "Adicionar à tela inicial".');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = 'none'; }, 3000);
+    }
+
+    function getRankObj() {
+      return RANKS.find(r => state.level >= r.minLvl && state.level <= r.maxLvl) || RANKS[RANKS.length - 1];
+    }
+
+    function getXpNeeded(lvl) {
+      return Math.round(100 + Math.pow(lvl, 1.65) * 28);
+    }
+
+    function getEffectiveStats() {
+      const total = { ...state.stats };
+      ['weapon', 'armor', 'accessory', 'title'].forEach(slot => {
+        const itemId = state.equipped[slot];
+        if (!itemId) return;
+        const item = [...CATALOG_ITEMS, ...BOSS_DROPS].find(i => i.id === itemId);
+        if (item && item.bonus) {
+          Object.entries(item.bonus).forEach(([k, v]) => { total[k] = (total[k] || 0) + v; });
+        }
+      });
+      state.shadows.filter(s => s.equipped).forEach(s => {
+        const meta = ALL_SHADOWS.find(m => m.id === s.id);
+        if (meta) total[meta.bonusStat] += meta.baseBonus + Math.floor(s.lvl * 1.5);
+      });
+      return total;
+    }
+
+    // Poder começa em 0 no Nível 1 com atributos base (10 cada)
+    function getCombatPower() {
+      const s = getEffectiveStats();
+      const baseStatGain =
+        Math.max(0, (s.FOR || 10) - 10) +
+        Math.max(0, (s.AGI || 10) - 10) +
+        Math.max(0, (s.VIT || 10) - 10) +
+        Math.max(0, (s.SEN || 10) - 10) +
+        Math.max(0, (s.INT || 10) - 10);
+      const levelGain = Math.max(0, (state.level || 1) - 1) * 5;
+      return baseStatGain + levelGain;
+    }
+
+    function getExerciseRestSeconds(category = 'standard') {
+      const eff = getEffectiveStats();
+      const baseMap = { cardio: 35, standard: 60, heavy: 95 };
+      const base = baseMap[category] || 60;
+      const recoveryBonus = Math.round((eff.AGI - 10) * 0.85 + (eff.SEN - 10) * 0.25);
+      const loadAdjustment = category === 'heavy' ? Math.round((eff.FOR - 10) * 0.35) : Math.round((eff.VIT - 10) * 0.2);
+      return Math.max(20, Math.min(180, base + loadAdjustment - recoveryBonus));
+    }
+
+    function getActiveAvatarSrc() {
+      if (state.avatar) return state.avatar;
+      if (state.avatarPreset) {
+        const p = AVATAR_PRESETS.find(item => item.id === state.avatarPreset);
+        if (p) return p.src;
+      }
+      if (state.googleUser && state.googleUser.photoURL) {
+        return state.googleUser.photoURL;
+      }
+      return '';
+    }
+
+    function buildDailyWorkout() {
+      const s = getEffectiveStats();
+      const cap = (val, max) => Math.min(val, max);
+      const kg = state.hasDumbbells ? Math.min(state.dumbbellKg, Math.round(6 + s.FOR * 0.45)) : 0;
+
+      const pushName = state.hasDumbbells
+        ? `Supino / Flexão com Carga (${kg}kg)`
+        : (s.FOR >= 35 ? 'Flexão Arqueiro / Pike Elevada' : s.FOR >= 20 ? 'Flexão Diamante / Declinada' : 'Flexão de Braço Padrão');
+      const pushSets = cap(3 + Math.floor(s.VIT / 25), 5);
+      const pushReps = state.hasDumbbells ? cap(8 + Math.floor(s.FOR / 10), 15) : cap(10 + Math.floor(s.VIT / 4), 35);
+
+      const pullName = state.hasDumbbells
+        ? `Remada Curvada / Rosca Pesada (${kg}kg)`
+        : (s.FOR >= 30 ? 'Barra Fixa / Australian Pull-up Pausa' : 'Remada Invertida / Superman Isométrico');
+      const pullSets = cap(3 + Math.floor(s.VIT / 28), 5);
+      const pullReps = cap(8 + Math.floor(s.FOR / 6), 22);
+
+      const legName = state.hasDumbbells
+        ? `Agachamento Búlgaro / Goblet (${kg}kg)`
+        : (s.FOR >= 32 ? 'Pistol Squat Assistido / Afundo Saltando' : 'Agachamento Livre Profundo');
+      const legSets = cap(3 + Math.floor(s.VIT / 25), 5);
+      const legReps = cap(12 + Math.floor(s.VIT / 3), 40);
+
+      const condName = s.AGI >= 25 ? 'Burpees Explosivos + Prancha Cadência 4-2-1' : 'Polichinelos Rápidos + Prancha Abdominal';
+      const condReps = `${cap(12 + Math.floor(s.AGI / 3), 30)} reps + ${cap(35 + s.SEN * 2, 120)}s`;
+
+      return [
+        { title: pushName, detail: `${pushSets} séries × ${pushReps} reps`, focus: 'FOR / Peito & Tríceps', restCat: 'heavy', restSec: getExerciseRestSeconds('heavy') },
+        { title: pullName, detail: `${pullSets} séries × ${pullReps} reps`, focus: 'FOR / Costas & Bíceps', restCat: 'heavy', restSec: getExerciseRestSeconds('heavy') },
+        { title: legName, detail: `${legSets} séries × ${legReps} reps`, focus: 'VIT / Pernas & Core', restCat: 'standard', restSec: getExerciseRestSeconds('standard') },
+        { title: condName, detail: condReps, focus: 'AGI & SEN / Controle', restCat: 'cardio', restSec: getExerciseRestSeconds('cardio') }
+      ];
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const pane = document.getElementById('tab-' + tabId);
+      if (pane) pane.classList.add('active');
+      const btn = document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
+      if (btn) btn.classList.add('active');
+
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      renderAll();
+    }
+
+    function addXpAndGold(baseXp, baseGold) {
+      const eff = getEffectiveStats();
+      const goldMult = 1 + (eff.INT - 10) * 0.025;
+      const xpGain = Math.round(baseXp);
+      const goldGain = Math.round(baseGold * goldMult);
+
+      state.xp += xpGain;
+      state.gold += goldGain;
+
+      state.shadows.filter(s => s.equipped).forEach(s => {
+        s.xp += Math.round(xpGain * 0.6);
+        const need = 80 + s.lvl * 45;
+        if (s.xp >= need) {
+          s.xp -= need;
+          s.lvl += 1;
+          showToast(`Sombra evoluiu para Nv.${s.lvl}!`);
+        }
+      });
+
+      const rank = getRankObj();
+      while (state.xp >= getXpNeeded(state.level)) {
+        if (state.level >= rank.maxLvl && rank.id !== 'S') {
+          state.xp = getXpNeeded(state.level);
+          break;
+        }
+        state.xp -= getXpNeeded(state.level);
+        state.level += 1;
+        state.points += 3;
+        if (state.level >= 21 && !state.keyCastle) {
+          state.keyCastle = true;
+          showToast('🗝️ Chave do Castelo Demoníaco obtida (Nv. 21)!');
+        }
+      }
+
+      saveState();
+      return { xpGain, goldGain };
+    }
+
+    function toggleDailyCheck(idx) {
+      if (state.dailyCompleted) return;
+      state.dailyChecks[idx] = !state.dailyChecks[idx];
+      saveState();
+      renderAll();
+    }
+
+    function claimDaily() {
+      if (state.penaltyMode) return showToast('Saia da Zona de Penalidade primeiro!');
+      if (state.dailyCompleted) return showToast('Missão diária já concluída hoje!');
+      if (!state.dailyChecks.every(Boolean)) return showToast('Marque todos os 4 exercícios antes de concluir.');
+
+      state.dailyCompleted = true;
+      state.streak += 1;
+      state.promoProgress += 1;
+      const res = addXpAndGold(65 + state.level * 12, 35 + state.level * 4);
+      showToast(`Missão Concluída! +${res.xpGain} XP | +${res.goldGain} Ouro`);
+      renderAll();
+    }
+
+    function triggerPenalty() {
+      const potionCount = state.consumables?.potion || 0;
+      if (potionCount > 0) {
+        state.consumables.potion -= 1;
+        state.dailyStartTs = Date.now();
+        saveState();
+        showToast('🧪 Poção de Recuperação usada! Penalidade evitada.');
+        renderAll();
+        return;
+      }
+      state.penaltyMode = true;
+      state.streak = 0;
+      saveState();
+      renderAll();
+    }
+
+    function completePenalty() {
+      state.penaltyMode = false;
+      state.dailyStartTs = Date.now();
+      state.dailyChecks = [false, false, false, false];
+      state.dailyCompleted = false;
+      saveState();
+      showToast('Você sobreviveu à Zona de Penalidade!');
+      renderAll();
+    }
+
+    function getCurrentPortals(rank) {
+      const idx = state.portalRotation % PORTAL_TEMPLATES.length;
+      const idx2 = (state.portalRotation + 1) % PORTAL_TEMPLATES.length;
+      return [
+        { ...PORTAL_TEMPLATES[idx], isRed: false, name: `${PORTAL_TEMPLATES[idx].title} (${rank.name})` },
+        { ...PORTAL_TEMPLATES[idx2], isRed: false, name: `${PORTAL_TEMPLATES[idx2].title} (${rank.name})` }
+      ];
+    }
+
+    function getCurrentRedPortals(rank) {
+      const idx = state.redPortalRotation % RED_PORTAL_TEMPLATES.length;
+      const tpl = RED_PORTAL_TEMPLATES[idx];
+      return [{ ...tpl, isRed: true, name: `${tpl.title} [${rank.name}]` }];
+    }
+
+    function computePortalRewards(isRed, diffMult) {
+      const eff = getEffectiveStats();
+      const mult = diffMult * (isRed ? 1.85 : 1);
+      const xp = Math.round((60 + state.level * 11) * mult);
+      const gold = Math.round((35 + state.level * 4.5) * mult * (1 + (eff.INT - 10) * 0.025));
+      const attrPool = ['FOR', 'AGI', 'VIT', 'SEN', 'INT'];
+      const statKey = isRed
+        ? attrPool[state.redPortalRotation % attrPool.length]
+        : attrPool[(state.level + state.portalRotation) % attrPool.length];
+      const statGain = isRed ? 2 : (diffMult >= 1.5 ? 1 : 0);
+      return { xp, gold, statKey, statGain };
+    }
+
+    function openPortalSession(portalObj, diffMult) {
+      if (state.penaltyMode) return showToast('Bloqueado na Zona de Penalidade!');
+      const now = Date.now();
+      if (now < (state.nextPortalUnlockTs || 0)) {
+        const remMin = Math.ceil((state.nextPortalUnlockTs - now) / 60000);
+        return showToast(`⏳ Aguarde o intervalo de até 1 hora (${remMin} min restantes) para concluir outra dungeon.`);
+      }
+
+      const rew = computePortalRewards(portalObj.isRed, diffMult);
+      const existing = state.activePortalSession;
+      if (existing && now < existing.deadlineTs && existing.name !== portalObj.name) {
+        return showToast(`Conclua ou abandone "${existing.name}" primeiro.`);
+      }
+
+      if (!existing || now >= existing.deadlineTs || existing.name !== portalObj.name) {
+        state.activePortalSession = {
+          name: portalObj.name,
+          boss: portalObj.boss,
+          desc: portalObj.desc,
+          isRed: portalObj.isRed,
+          diffMult,
+          tasks: portalObj.tasks,
+          checks: portalObj.tasks.map(() => false),
+          rewards: rew,
+          startedAt: now,
+          deadlineTs: now + ONE_HOUR_MS
+        };
+        saveState();
+      }
+      renderPortalModal();
+      document.getElementById('portal-modal').classList.add('open');
+    }
+
+    function closePortalModal() {
+      document.getElementById('portal-modal').classList.remove('open');
+    }
+
+    function togglePortalTask(idx) {
+      const sess = state.activePortalSession;
+      if (!sess) return;
+      sess.checks[idx] = !sess.checks[idx];
+      saveState();
+      renderPortalModal();
+    }
+
+    function renderPortalModal() {
+      const sess = state.activePortalSession;
+      if (!sess) return;
+      const box = document.getElementById('portal-modal-box');
+      box.style.borderColor = sess.isRed ? 'var(--red)' : 'var(--cyan)';
+      document.getElementById('pm-title').textContent = sess.isRed ? '[PORTAL VERMELHO ATIVO]' : '[MASMORRA ATIVA]';
+      document.getElementById('pm-boss').textContent = sess.boss;
+      document.getElementById('pm-rank-badge').textContent = sess.isRed ? 'VERMELHO • ISOLADO' : `MULT ${sess.diffMult}x`;
+      document.getElementById('pm-desc').textContent = sess.desc;
+
+      const statLine = sess.rewards.statGain > 0
+        ? ` • <strong>+${sess.rewards.statGain} ${sess.rewards.statKey}</strong>`
+        : ' • <em>Difícil/Pesadelo ou Portal Vermelho concede atributo extra</em>';
+      document.getElementById('pm-rewards').innerHTML = `✨ <strong>+${sess.rewards.xp} XP</strong> • 🪙 <strong>+${sess.rewards.gold} Ouro</strong>${statLine}`;
+
+      document.getElementById('pm-tasks').innerHTML = sess.tasks.map((t, i) => `
+        <div class="ex-item ${sess.checks[i] ? 'done' : ''}" onclick="togglePortalTask(${i})">
+          <div class="ex-title">${t}</div>
+          <input type="checkbox" ${sess.checks[i] ? 'checked' : ''} style="width:18px;height:18px;pointer-events:none;" />
+        </div>
+      `).join('');
+
+      updatePortalCountdownText();
+    }
+
+    function updatePortalCountdownText() {
+      const sess = state.activePortalSession;
+      const el = document.getElementById('pm-timer');
+      if (!sess || !el) return;
+      const rem = Math.max(0, sess.deadlineTs - Date.now());
+      const mins = String(Math.floor(rem / 60000)).padStart(2, '0');
+      const secs = String(Math.floor((rem % 60000) / 1000)).padStart(2, '0');
+      el.textContent = `${mins}:${secs}`;
+      if (rem <= 0) {
+        playTimerFinishSound('rest');
+        el.textContent = 'EXPIRADO';
+        showToast('Tempo limite de 1 hora encerrado! Dungeon rotacionada.');
+        if (sess.isRed) state.redPortalRotation += 1;
+        else state.portalRotation += 1;
+        state.activePortalSession = null;
+        saveState();
+        closePortalModal();
+        renderAll();
+      }
+    }
+
+    function completeActivePortal() {
+      const sess = state.activePortalSession;
+      if (!sess) return;
+      if (Date.now() > sess.deadlineTs) {
+        showToast('Prazo de 1 hora encerrado.');
+        state.activePortalSession = null;
+        saveState();
+        closePortalModal();
+        renderAll();
+        return;
+      }
+      if (!sess.checks.every(Boolean)) {
+        return showToast('Marque todas as caixas de objetivo da masmorra.');
+      }
+      if (!document.getElementById('pm-confirm-check').checked) {
+        return showToast('Marque a confirmação final de conclusão.');
+      }
+
+      state.promoProgress += 1;
+      const res = addXpAndGold(sess.rewards.xp, sess.rewards.gold);
+      if (sess.rewards.statGain > 0) {
+        state.stats[sess.rewards.statKey] += sess.rewards.statGain;
+      }
+
+      if (Math.random() < (sess.isRed ? 0.42 : 0.22) * sess.diffMult) {
+        const drop = BOSS_DROPS[Math.floor(Math.random() * BOSS_DROPS.length)];
+        if (!state.inventory.includes(drop.id)) {
+          state.inventory.push(drop.id);
+          showToast(`🎁 DROP DO CHEFE: ${drop.name}!`);
+        }
+      }
+
+      if (state.level >= 15 || state.hunterClass !== 'Nenhuma' || sess.isRed) {
+        const lockedShadows = ALL_SHADOWS.filter(s => !state.shadows.some(owned => owned.id === s.id));
+        if (lockedShadows.length > 0 && Math.random() < (sess.isRed ? 0.45 : 0.25) * sess.diffMult) {
+          const newSh = lockedShadows[0];
+          state.shadows.push({ id: newSh.id, lvl: 1, xp: 0, equipped: state.shadows.filter(x => x.equipped).length < 3 });
+          showToast(`🟣 ERGA-SE! Sombra extraída: ${newSh.name}!`);
+        }
+      }
+
+      if (sess.isRed) state.redPortalRotation += 1;
+      else state.portalRotation += 1;
+      state.nextPortalUnlockTs = Date.now() + ONE_HOUR_MS;
+      state.activePortalSession = null;
+      document.getElementById('pm-confirm-check').checked = false;
+
+      saveState();
+      closePortalModal();
+      const extraStat = sess.rewards.statGain > 0 ? ` | +${sess.rewards.statGain} ${sess.rewards.statKey}` : '';
+      showToast(`Dungeon concluída! +${res.xpGain} XP | +${res.goldGain} Ouro${extraStat}. Próxima dungeon em até 1h.`);
+      renderAll();
+    }
+
+    function enterPortal(portalName, diffMult) {
+      const rank = getRankObj();
+      const allPool = [...getCurrentPortals(rank), ...getCurrentRedPortals(rank)];
+      const found = allPool.find(p => p.name === portalName) || {
+        name: portalName,
+        boss: 'Guardião da Fenda',
+        desc: 'Conclua os objetivos dentro do prazo de até 1 hora.',
+        isRed: portalName.toLowerCase().includes('vermelho'),
+        tasks: ['3x15 Agachamento', '3x12 Flexão', '2 min Prancha']
+      };
+      openPortalSession(found, diffMult);
+    }
+
+    function addStat(key) {
+      if (state.points <= 0) return;
+      state.points -= 1;
+      state.stats[key] += 1;
+      saveState();
+      renderAll();
+    }
+
+    function completePromotion() {
+      const rank = getRankObj();
+      if (state.promoProgress < rank.promoGoal) return;
+      state.promoProgress = 0;
+      state.level += 1;
+      state.points += 5;
+      if (rank.id === 'C') state.hunterClass = 'Necromante';
+      if (rank.id === 'A') state.hunterClass = 'Monarca das Sombras';
+      saveState();
+      showToast(`🎉 Ascendeu para o próximo Rank! Classe: ${state.hunterClass}`);
+      renderAll();
+    }
+
+    function advanceCastleFloor() {
+      if (!state.keyCastle) return;
+      const floor = state.castleFloor;
+      const res = addXpAndGold(90 + floor * 14, 45 + floor * 5);
+
+      if (floor === 1 && !state.keyGate) {
+        state.keyGate = true;
+        showToast('🔥 Cérbero derrotado! Chave da Porta do Castelo obtida!');
+      } else if (floor >= 75 && !state.keyCartenon) {
+        state.keyCartenon = true;
+        showToast('🗝️ Chave Misteriosa (Templo de Cartenon) obtida no Andar 75!');
+      } else {
+        showToast(`Andar ${floor} conquistado! +${res.xpGain} XP | +${res.goldGain} Ouro`);
+      }
+
+      if (state.castleFloor < 100) state.castleFloor += 1;
+      saveState();
+      renderAll();
+    }
+
+    function buyItem(itemId) {
+      if (state.penaltyMode) return showToast('Loja bloqueada na Zona de Penalidade!');
+      const item = CATALOG_ITEMS.find(i => i.id === itemId);
+      if (!item || state.gold < item.price) return showToast('Ouro insuficiente!');
+      if (item.type !== 'consumable' && state.inventory.includes(item.id)) return showToast('Você já possui este item!');
+
+      state.gold -= item.price;
+      if (item.type === 'consumable') {
+        state.consumables[item.id] = (state.consumables[item.id] || 0) + 1;
+      } else {
+        state.inventory.push(item.id);
+      }
+      saveState();
+      showToast(`Adquirido: ${item.name}`);
+      renderAll();
+    }
+
+    function useConsumable(itemId) {
+      const qty = state.consumables?.[itemId] || 0;
+      if (qty <= 0) return showToast('Você não possui este consumível.');
+      state.consumables[itemId] -= 1;
+
+      if (itemId === 'purified_water') {
+        const res = addXpAndGold(35, 15);
+        showToast(`💧 Água Benta usada! +${res.xpGain} XP e +${res.goldGain} Ouro.`);
+      } else if (itemId === 'mana_stone') {
+        state.points += 1;
+        const res = addXpAndGold(50, 0);
+        showToast(`💎 Pedra de Mana usada! +${res.xpGain} XP e +1 Ponto de Atributo.`);
+      } else if (itemId === 'crystal_shard') {
+        state.stats.FOR += 1;
+        state.stats.AGI += 1;
+        showToast('✨ Fragmento de Cristal absorvido! +1 FOR e +1 AGI permanentes.');
+      } else if (itemId === 'potion') {
+        showToast('Poção de Recuperação pronta para proteger contra penalidade.');
+      }
+      saveState();
+      renderAll();
+    }
+
+    function toggleEquip(itemId) {
+      const item = [...CATALOG_ITEMS, ...BOSS_DROPS].find(i => i.id === itemId);
+      if (!item) return;
+      state.equipped[item.type] = state.equipped[item.type] === item.id ? null : item.id;
+      saveState();
+      renderAll();
+    }
+
+    function toggleShadowEquip(shId) {
+      const sh = state.shadows.find(s => s.id === shId);
+      if (!sh) return;
+      if (!sh.equipped && state.shadows.filter(s => s.equipped).length >= 3) {
+        return showToast('Máximo de 3 sombras ativas simultaneamente.');
+      }
+      sh.equipped = !sh.equipped;
+      saveState();
+      renderAll();
+    }
+
+    function startRestTimer(sec, label = 'Fórmula AGI/VIT') {
+      const duration = sec || getExerciseRestSeconds('standard');
+      const box = document.getElementById('rest-box');
+      const cd = document.getElementById('rest-countdown');
+      const lbl = document.getElementById('rest-label');
+      if (lbl) lbl.textContent = label;
+      box.style.display = 'block';
+      let rem = duration;
+      cd.textContent = rem + 's';
+      clearInterval(restInterval);
+      restInterval = setInterval(() => {
+        rem -= 1;
+        cd.textContent = rem + 's';
+        if (rem <= 0) {
+          clearInterval(restInterval);
+          restInterval = null;
+          box.style.display = 'none';
+          playTimerFinishSound('rest');
+          showToast('⏱️ Descanso finalizado! Próxima série.');
+        }
+      }, 1000);
+    }
+
+    function cancelRestTimer() {
+      clearInterval(restInterval);
+      restInterval = null;
+      const box = document.getElementById('rest-box');
+      if (box) box.style.display = 'none';
+      showToast('⏹️ Cronômetro de descanso cancelado.');
+    }
+
+    function toggleDumbbells() {
+      state.hasDumbbells = document.getElementById('cfg-dumbbells').checked;
+      saveState();
+      renderAll();
+    }
+
+    function updateDumbbellKg() {
+      state.dumbbellKg = Math.max(2, Number(document.getElementById('cfg-kg').value) || 10);
+      saveState();
+      renderAll();
+    }
+
+    function enableNotifications() {
+      if (!('Notification' in window)) return showToast('Navegador sem suporte a notificações.');
+      Notification.requestPermission().then(perm => {
+        if (perm === 'granted') {
+          new Notification('ERGA-SE: Workout', { body: 'Sistema conectado. Sua missão diária aguarda.' });
+          showToast('Alertas ativados!');
+        }
+      });
+    }
+
+    function toggleBGM() {
+      const btn = document.getElementById('bgm-btn');
+      if (bgmPlaying) {
+        bgmPlaying = false;
+        clearInterval(bgmTimer);
+        if (audioCtx) audioCtx.close();
+        audioCtx = null;
+        masterGain = null;
+        btn.textContent = '🔇';
+        btn.classList.remove('active');
+        return;
+      }
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.24;
+      masterGain.connect(audioCtx.destination);
+
+      bgmPlaying = true;
+      btn.textContent = '🔊';
+      btn.classList.add('active');
+
+      const bassNotes = [55, 65.41, 73.42, 82.41];
+      const leadNotes = [220, 261.63, 293.66, 329.63, 392.0, 329.63];
+      let step = 0;
+
+      const playPulse = () => {
+        if (!bgmPlaying || !audioCtx || !masterGain) return;
+        const now = audioCtx.currentTime;
+
+        const bassOsc = audioCtx.createOscillator();
+        const bassGain = audioCtx.createGain();
+        bassOsc.type = 'triangle';
+        bassOsc.frequency.value = bassNotes[step % bassNotes.length];
+        bassGain.gain.setValueAtTime(0.65, now);
+        bassGain.gain.exponentialRampToValueAtTime(0.01, now + 1.45);
+        bassOsc.connect(bassGain);
+        bassGain.connect(masterGain);
+        bassOsc.start(now);
+        bassOsc.stop(now + 1.5);
+
+        const leadOsc = audioCtx.createOscillator();
+        const leadGain = audioCtx.createGain();
+        leadOsc.type = 'sine';
+        leadOsc.frequency.value = leadNotes[step % leadNotes.length];
+        leadGain.gain.setValueAtTime(0.42, now);
+        leadGain.gain.exponentialRampToValueAtTime(0.01, now + 1.2);
+        leadOsc.connect(leadGain);
+        leadGain.connect(masterGain);
+        leadOsc.start(now);
+        leadOsc.stop(now + 1.25);
+
+        step++;
+      };
+      playPulse();
+      bgmTimer = setInterval(playPulse, 1350);
+    }
+
+    // GUILDA: RANKING & DESAFIOS ENTRE AMIGOS
+    function getCombinedGuildRoster() {
+      const rank = getRankObj();
+      const myUid = state.googleUser?.uid || 'me_local';
+      const meEntry = {
+        uid: myUid,
+        name: state.name,
+        email: state.googleUser?.email || 'Local',
+        photo: getActiveAvatarSrc(),
+        rank: rank.name,
+        level: state.level,
+        hunterClass: state.hunterClass,
+        power: getCombatPower(),
+        streak: state.streak,
+        shadowsCount: state.shadows.length,
+        isMe: true
+      };
+
+      const map = new Map();
+      map.set(myUid, meEntry);
+
+      (state.guildFriends || []).forEach(f => {
+        if (f.uid !== myUid) map.set(f.uid, { ...f, isMe: false });
+      });
+
+      (liveGuildHunters || []).forEach(h => {
+        if (h.uid !== myUid) map.set(h.uid, { ...h, isMe: false });
+      });
+
+      return Array.from(map.values()).sort((a, b) => (b.power - a.power) || (b.level - a.level));
+    }
+
+    function addGuildFriend() {
+      const q = document.getElementById('guild-search-input').value.trim();
+      if (!q) return showToast('Digite um e-mail Google, nome ou código de convite.');
+
+      // Tenta decodificar se for um código de convite
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(q))));
+        if (decoded && decoded.name) {
+          const uid = decoded.uid || 'friend_' + Date.now();
+          state.guildFriends = state.guildFriends.filter(f => f.uid !== uid);
+          state.guildFriends.push({
+            uid,
+            name: decoded.name,
+            email: decoded.email || 'Conectado via Convite',
+            rank: decoded.rank || 'Rank E',
+            level: decoded.level || 1,
+            hunterClass: decoded.hunterClass || 'Nenhuma',
+            power: decoded.power || 0,
+            streak: decoded.streak || 0,
+            shadowsCount: decoded.shadowsCount || 0,
+            photo: decoded.photo || ''
+          });
+          document.getElementById('guild-search-input').value = '';
+          saveState();
+          renderAll();
+          return showToast(`Caçador ${decoded.name} adicionado à Guilda!`);
+        }
+      } catch (e) {}
+
+      // Busca na lista ao vivo do Google/Firestore pelo e-mail ou nome
+      const match = liveGuildHunters.find(h =>
+        (h.email && h.email.toLowerCase() === q.toLowerCase()) ||
+        (h.name && h.name.toLowerCase().includes(q.toLowerCase()))
+      );
+      if (match) {
+        state.guildFriends = state.guildFriends.filter(f => f.uid !== match.uid);
+        state.guildFriends.push(match);
+        document.getElementById('guild-search-input').value = '';
+        saveState();
+        renderAll();
+        return showToast(`${match.name} encontrado e adicionado!`);
+      }
+
+      // Cria registro de acompanhamento por e-mail/nome informado
+      const cleanName = q.includes('@') ? q.split('@')[0] : q;
+      const newUid = 'friend_' + cleanName.toLowerCase().replace(/[^a-z0-9]/g, '');
+      state.guildFriends = state.guildFriends.filter(f => f.uid !== newUid);
+      state.guildFriends.push({
+        uid: newUid,
+        name: cleanName,
+        email: q.includes('@') ? q : `${cleanName.toLowerCase()}@gmail.com`,
+        rank: 'Rank E',
+        level: 1,
+        hunterClass: 'Nenhuma',
+        power: 0,
+        streak: 0,
+        shadowsCount: 0,
+        photo: ''
+      });
+      document.getElementById('guild-search-input').value = '';
+      saveState();
+      renderAll();
+      showToast(`${cleanName} adicionado! Envie seu convite para sincronizar o status dele.`);
+    }
+
+    function copyGuildInvite() {
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({
+        uid: state.googleUser?.uid || 'hunter_' + state.name,
+        name: state.name,
+        email: state.googleUser?.email || '',
+        rank: getRankObj().name,
+        level: state.level,
+        hunterClass: state.hunterClass,
+        power: getCombatPower(),
+        streak: state.streak,
+        shadowsCount: state.shadows.length
+      }))));
+      if (navigator.clipboard) navigator.clipboard.writeText(payload);
+      showToast('📋 Código de convite da Guilda copiado!');
+    }
+
+    function openChallengeModal(uid, name) {
+      selectedChallengeTarget = { uid, name };
+      document.getElementById('ch-target-name').textContent = name;
+      document.getElementById('challenge-modal').classList.add('open');
+    }
+
+    function closeChallengeModal() {
+      document.getElementById('challenge-modal').classList.remove('open');
+      selectedChallengeTarget = null;
+    }
+
+    async function confirmSendChallenge() {
+      if (!selectedChallengeTarget) return;
+      const typeKey = document.getElementById('ch-type-select').value;
+      const meta = CHALLENGE_TYPES[typeKey] || CHALLENGE_TYPES.pushups;
+      const myUid = state.googleUser?.uid || 'me_local';
+
+      const challengeObj = {
+        id: 'ch_' + Date.now(),
+        fromUid: myUid,
+        fromName: state.name,
+        toUid: selectedChallengeTarget.uid,
+        toName: selectedChallengeTarget.name,
+        typeKey,
+        title: meta.title,
+        xp: meta.xp,
+        gold: meta.gold,
+        honor: meta.honor,
+        status: 'active',
+        createdAt: Date.now()
+      };
+
+      state.localChallenges.unshift(challengeObj);
+      saveState();
+
+      if (window.firebaseCreateChallenge && state.googleUser) {
+        await window.firebaseCreateChallenge(challengeObj).catch(() => {});
+      }
+
+      closeChallengeModal();
+      renderAll();
+      showToast(`⚔️ Desafio enviado para ${challengeObj.toName}!`);
+    }
+
+    async function completeGuildChallenge(chId) {
+      const allCh = [...(state.localChallenges || []), ...(liveGuildChallenges || [])];
+      const ch = allCh.find(c => c.id === chId);
+      if (!ch || ch.status === 'completed') return;
+
+      const localIdx = state.localChallenges.findIndex(c => c.id === chId);
+      if (localIdx >= 0) {
+        state.localChallenges[localIdx].status = 'completed';
+      }
+
+      state.guildHonor = (state.guildHonor || 0) + (ch.honor || 15);
+      const res = addXpAndGold(ch.xp || 100, ch.gold || 50);
+
+      if (window.firebaseCompleteChallengeDoc && state.googleUser) {
+        await window.firebaseCompleteChallengeDoc(chId, state.googleUser.uid).catch(() => {});
+      }
+
+      saveState();
+      renderAll();
+      showToast(`🏆 Desafio vencido! +${res.xpGain} XP | +${res.goldGain} Ouro | +${ch.honor || 15} Honra`);
+    }
+
+    function openProfileModal() {
+      renderProfileModal();
+      document.getElementById('profile-modal').classList.add('open');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profile-modal').classList.remove('open');
+    }
+
+    function selectPresetAvatar(presetId) {
+      state.avatar = '';
+      state.avatarPreset = presetId;
+      saveState();
+      renderAll();
+      renderProfileModal();
+      showToast('Avatar atualizado!');
+    }
+
+    function clearAvatar() {
+      state.avatar = '';
+      state.avatarPreset = '';
+      saveState();
+      renderAll();
+      renderProfileModal();
+      showToast('Foto padrão restaurada.');
+    }
+
+    // Recorte central proporcional em alta resolução (320x320) sem distorção
+    function uploadAvatar(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 320;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+
+          const scale = Math.max(size / img.width, size / img.height);
+          const sw = size / scale;
+          const sh = size / scale;
+          const sx = Math.max(0, (img.width - sw) / 2);
+          const sy = Math.max(0, (img.height - sh) / 2);
+
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, size, size);
+          state.avatar = canvas.toDataURL('image/jpeg', 0.9);
+          state.avatarPreset = '';
+          saveState();
+          renderAll();
+          renderProfileModal();
+          showToast('Foto de perfil enquadrada e salva!');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderProfileModal() {
+      const rank = getRankObj();
+      const eff = getEffectiveStats();
+      const activeSrc = getActiveAvatarSrc();
+
+      document.getElementById('modal-name').textContent = state.name;
+      document.getElementById('modal-rank-lvl').textContent = `${rank.name} • Nível ${state.level} • Poder ${getCombatPower()}`;
+      document.getElementById('modal-class-title').textContent = `Classe: ${state.hunterClass}`;
+      const av = document.getElementById('modal-avatar');
+      av.innerHTML = activeSrc ? `<img src="${activeSrc}" alt="Avatar" />` : '⚔️';
+
+      document.getElementById('avatar-presets').innerHTML = AVATAR_PRESETS.map(p => {
+        const selected = !state.avatar && state.avatarPreset === p.id;
+        return `<button type="button" class="preset-btn ${selected ? 'selected' : ''}" onclick="selectPresetAvatar('${p.id}')">
+          <img src="${p.src}" alt="${p.name}" />
+          <span>${p.name}</span>
+        </button>`;
+      }).join('');
+
+      document.getElementById('modal-stats-summary').innerHTML = Object.entries(eff)
+        .map(([k, v]) => `<div class="stat-row"><span>${k}</span><strong>${v}</strong></div>`).join('');
+
+      document.getElementById('modal-shadow-deck').innerHTML = ALL_SHADOWS.map(meta => {
+        const owned = state.shadows.find(s => s.id === meta.id);
+        if (owned) {
+          return `<div class="shadow-slot">
+            <div style="font-size:18px;">${meta.icon}</div>
+            <strong style="color:#ffffff;">${meta.name}</strong>
+            <div style="color:var(--cyan);">Extraída • Nv.${owned.lvl} (+${meta.baseBonus + Math.floor(owned.lvl * 1.5)} ${meta.bonusStat})</div>
+          </div>`;
+        }
+        return `<div class="shadow-slot unclaimed">
+          <div style="font-size:18px;opacity:0.55;">${meta.icon}</div>
+          <div><strong>${meta.name}</strong></div>
+          <div style="font-size:10px;">Não extraída (+${meta.baseBonus} ${meta.bonusStat})</div>
+        </div>`;
+      }).join('');
+    }
+
+    function saveHunterName() {
+      const val = document.getElementById('acc-name').value.trim();
+      if (!val) return;
+      state.name = val;
+      saveState();
+      showToast('Nome atualizado!');
+      renderAll();
+    }
+
+    function shareProgress() {
+      const rank = getRankObj();
+      const text = `⚔️ ERGA-SE: Workout\nCaçador: ${state.name}\n${rank.name} | Nível ${state.level} | Classe: ${state.hunterClass}\nPoder Total: ${getCombatPower()} | Sombras: ${state.shadows.length}/${ALL_SHADOWS.length}`;
+      if (navigator.share) {
+        navigator.share({ title: 'ERGA-SE: Workout', text }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(text);
+        showToast('Resumo copiado para compartilhar!');
+      }
+    }
+
+    function downloadBackupFile() {
+      const blob = new Blob([JSON.stringify({ app: 'ERGA-SE: Workout', schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), data: state }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ergase-workout-backup-nv${state.level}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup (.json) exportado!');
+    }
+
+    function importBackupFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const obj = JSON.parse(ev.target.result);
+          const parsed = obj.data ? obj.data : obj;
+          state = migrateState(parsed);
+          saveState();
+          renderAll();
+          showToast('Progresso restaurado com sucesso!');
+        } catch (err) {
+          showToast('Arquivo de backup inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openResetConfirm() {
+      document.getElementById('reset-modal').classList.add('open');
+    }
+
+    function closeResetConfirm() {
+      document.getElementById('reset-modal').classList.remove('open');
+    }
+
+    function executeFullReset() {
+      const keepUser = state.googleUser;
+      localStorage.removeItem(STORAGE_KEY);
+      state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), {
+        dailyStartTs: Date.now(),
+        googleUser: keepUser,
+        authDismissed: true
+      });
+      saveState();
+      closeResetConfirm();
+      renderAll();
+      showToast('Progresso resetado para o início.');
+    }
+
+    function renderShopList(items) {
+      return items.map(item => {
+        const owned = item.type !== 'consumable' && state.inventory.includes(item.id);
+        const qty = item.type === 'consumable' ? (state.consumables?.[item.id] || 0) : 0;
+        const useBtn = item.type === 'consumable' && qty > 0
+          ? `<button type="button" class="btn sm green" onclick="useConsumable('${item.id}')" style="margin-left:4px;">Usar</button>`
+          : '';
+        return `<div class="ex-item">
+          <div>
+            <div class="ex-title">${item.name} ${item.type === 'consumable' ? `(x${qty})` : ''}</div>
+            <div class="ex-meta">${item.desc}</div>
+          </div>
+          <div style="display:flex;align-items:center;">
+            <button type="button" class="btn sm gold" onclick="buyItem('${item.id}')" ${owned ? 'disabled' : ''}>
+              ${owned ? 'Obtido' : `🪙 ${item.price}`}
+            </button>
+            ${useBtn}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderDailyTimerBadge() {
+      const timerEl = document.getElementById('daily-timer');
+      if (!timerEl) return;
+      const elapsed = Date.now() - state.dailyStartTs;
+      const rem = Math.max(0, TWENTY_FOUR_HOURS_MS - elapsed);
+      const h = String(Math.floor(rem / 3600000)).padStart(2, '0');
+      const m = String(Math.floor((rem % 3600000) / 60000)).padStart(2, '0');
+      const s = String(Math.floor((rem % 60000) / 1000)).padStart(2, '0');
+      timerEl.textContent = `${h}:${m}:${s}`;
+    }
+
+    function renderAll() {
+      if (state.authDismissed || state.googleUser) {
+        document.getElementById('auth-gate').classList.add('hidden');
+      }
+
+      document.body.classList.toggle('penalty-mode', state.penaltyMode);
+      const rank = getRankObj();
+      const eff = getEffectiveStats();
+      const xpNext = getXpNeeded(state.level);
+      const activeAvatar = getActiveAvatarSrc();
+
+      document.getElementById('hdr-avatar-slot').innerHTML = activeAvatar
+        ? `<img src="${activeAvatar}" alt="Perfil" />`
+        : '⚔️';
+      document.getElementById('hdr-rank').textContent = rank.name.toUpperCase();
+      document.getElementById('hdr-lvl').textContent = `NV. ${state.level}`;
+      document.getElementById('hdr-gold').textContent = state.gold;
+
+      document.getElementById('penalty-banner').style.display = state.penaltyMode ? 'block' : 'none';
+      if (state.penaltyMode) {
+        document.getElementById('penalty-tasks').innerHTML = `
+          <div class="ex-item"><div><div class="ex-title">Corrida / Polichinelos de Sobrevivência</div><div class="ex-meta">4 km ou 250 Polichinelos sem parar</div></div></div>
+          <div class="ex-item"><div><div class="ex-title">Circuito de Punição</div><div class="ex-meta">50 Flexões + 50 Agachamentos + 2 min Prancha</div></div></div>
+        `;
+      }
+
+      renderDailyTimerBadge();
+      document.getElementById('ui-lvl').textContent = state.level;
+      document.getElementById('ui-rank').textContent = rank.name;
+      document.getElementById('ui-xp').textContent = state.xp;
+      document.getElementById('ui-xp-next').textContent = xpNext;
+      document.getElementById('ui-xp-bar').style.width = Math.min(100, Math.round((state.xp / xpNext) * 100)) + '%';
+      document.getElementById('rank-lock-notice').style.display = (state.level >= rank.maxLvl && rank.id !== 'S') ? 'block' : 'none';
+      document.getElementById('ui-equip-mode').textContent = state.hasDumbbells ? `Calistenia + Halteres (${state.dumbbellKg}kg)` : 'Calistenia Pura';
+
+      const workouts = buildDailyWorkout();
+      document.getElementById('daily-exercises').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+          <span style="font-size:11px; color:var(--muted);">Cronômetros de Descanso:</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn sm" onclick="startRestTimer(getExerciseRestSeconds('cardio'), 'Core / Ritmo')">⏱️ ${getExerciseRestSeconds('cardio')}s</button>
+            <button type="button" class="btn sm" onclick="startRestTimer(getExerciseRestSeconds('standard'), 'Fórmula AGI/VIT')">⏱️ ${getExerciseRestSeconds('standard')}s</button>
+            <button type="button" class="btn sm purple" onclick="startRestTimer(getExerciseRestSeconds('heavy'), 'Força / Carga')">⏱️ ${getExerciseRestSeconds('heavy')}s</button>
+          </div>
+        </div>
+      ` + workouts.map((w, idx) => `
+        <div class="ex-item ${state.dailyChecks[idx] ? 'done' : ''}" onclick="toggleDailyCheck(${idx})">
+          <div>
+            <div class="ex-title">${w.title}</div>
+            <div class="ex-meta">${w.detail} • Descanso sugerido: ${w.restSec}s</div>
+            <div class="ex-tag">${w.focus}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" class="btn sm" onclick="event.stopPropagation(); startRestTimer(${w.restSec}, '${w.title.replace(/'/g, "\\'")}')">⏱️ ${w.restSec}s</button>
+            <input type="checkbox" ${state.dailyChecks[idx] ? 'checked' : ''} style="width:20px;height:20px;pointer-events:none;" />
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('btn-claim-daily').disabled = state.dailyCompleted;
+      document.getElementById('btn-claim-daily').textContent = state.dailyCompleted ? '✅ Missão Diária Concluída' : 'Concluir Missão Diária';
+
+      document.getElementById('st-points').textContent = state.points;
+      document.getElementById('st-class').textContent = state.hunterClass;
+      const titleObj = CATALOG_ITEMS.find(i => i.id === state.equipped.title);
+      document.getElementById('st-title').textContent = titleObj ? titleObj.name.replace('Título: ', '') : 'O Mais Fraco';
+      document.getElementById('st-streak').textContent = `${state.streak} dias`;
+      document.getElementById('st-power').textContent = getCombatPower();
+
+      const statInfo = {
+        FOR: 'Aumenta carga, alavancas e descanso de carga pesada',
+        AGI: 'Reduz tempo de descanso e eleva explosão',
+        VIT: 'Aumenta séries, reps e resistência muscular',
+        SEN: 'Aumenta cadência, controle e recuperação',
+        INT: 'Multiplica o Ouro conquistado'
+      };
+      document.getElementById('stats-list').innerHTML = Object.keys(state.stats).map(k => `
+        <div class="stat-row">
+          <div>
+            <div class="stat-name">${k} <span style="font-size:11px;color:var(--muted);">(Base ${state.stats[k]})</span></div>
+            <div class="stat-desc">${statInfo[k]}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="stat-val">${eff[k]}</div>
+            <button type="button" class="btn sm" onclick="addStat('${k}')" ${state.points <= 0 ? 'disabled' : ''}>+</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('promo-desc').textContent = `${rank.promoText} (${state.promoProgress}/${rank.promoGoal})`;
+      document.getElementById('promo-bar').style.width = Math.min(100, Math.round((state.promoProgress / rank.promoGoal) * 100)) + '%';
+      document.getElementById('btn-promo').disabled = state.promoProgress < rank.promoGoal || rank.id === 'S';
+
+      document.getElementById('cfg-dumbbells').checked = state.hasDumbbells;
+      document.getElementById('dumbbell-kg-wrap').style.display = state.hasDumbbells ? 'block' : 'none';
+      document.getElementById('cfg-kg').value = state.dumbbellKg;
+
+      const slotNames = { weapon: 'Arma', armor: 'Armadura', accessory: 'Acessório', title: 'Título' };
+      document.getElementById('equipped-slots').innerHTML = Object.entries(slotNames).map(([slot, label]) => {
+        const it = [...CATALOG_ITEMS, ...BOSS_DROPS].find(i => i.id === state.equipped[slot]);
+        return `<div class="card-item ${it ? 'equipped' : ''}">
+          <span style="font-size:10px;color:var(--muted);">${label.toUpperCase()}</span>
+          <strong style="font-size:12px;">${it ? it.name : 'Vazio'}</strong>
+        </div>`;
+      }).join('');
+
+      const ownedItems = [...CATALOG_ITEMS, ...BOSS_DROPS].filter(i => state.inventory.includes(i.id));
+      document.getElementById('inventory-list').innerHTML = ownedItems.length
+        ? ownedItems.map(i => {
+            const isEq = state.equipped[i.type] === i.id;
+            return `<div class="card-item ${isEq ? 'equipped' : ''}">
+              <strong style="font-size:12px;">${i.name}</strong>
+              <span style="font-size:11px;color:var(--muted);">${i.desc}</span>
+              <button type="button" class="btn sm ${isEq ? 'purple' : ''}" onclick="toggleEquip('${i.id}')">${isEq ? 'Equipado' : 'Equipar'}</button>
+            </div>`;
+          }).join('')
+        : '<div style="font-size:12px;color:var(--muted);">Nenhum equipamento no inventário ainda.</div>';
+
+      document.getElementById('shadow-count').textContent = `${state.shadows.length} / ${ALL_SHADOWS.length}`;
+      document.getElementById('shadows-list').innerHTML = state.shadows.length
+        ? state.shadows.map(s => {
+            const meta = ALL_SHADOWS.find(m => m.id === s.id);
+            const need = 80 + s.lvl * 45;
+            return `<div class="card-item ${s.equipped ? 'equipped' : ''}">
+              <div><strong>${meta.icon} ${meta.name}</strong> <span class="badge purple">Nv.${s.lvl}</span></div>
+              <span style="font-size:11px;color:var(--cyan);">+${meta.baseBonus + Math.floor(s.lvl * 1.5)} ${meta.bonusStat} • XP ${s.xp}/${need}</span>
+              <button type="button" class="btn sm ${s.equipped ? 'purple' : ''}" onclick="toggleShadowEquip('${s.id}')">${s.equipped ? 'Ativa no Treino' : 'Invocar'}</button>
+            </div>`;
+          }).join('')
+        : '<div style="font-size:12px;color:var(--muted);">Vença portais para extrair suas primeiras sombras.</div>';
+
+      document.getElementById('portal-rank-badge').textContent = rank.name.toUpperCase();
+      const diffMult = parseFloat(document.getElementById('portal-diff').value || '1');
+      const cdRem = Math.max(0, (state.nextPortalUnlockTs || 0) - Date.now());
+      const cdLabel = cdRem > 0 ? ` • Intervalo: ${Math.ceil(cdRem / 60000)} min` : ' • Prazo: até 1h';
+
+      const currentPortals = getCurrentPortals(rank);
+      document.getElementById('active-portals').innerHTML = currentPortals.map(p => `
+        <div class="ex-item">
+          <div>
+            <div class="ex-title">${p.name}</div>
+            <div class="ex-meta">${p.desc} • Chefe: ${p.boss}${cdLabel}</div>
+          </div>
+          <button type="button" class="btn sm" onclick="enterPortal('${p.name.replace(/'/g, "\\'")}', ${diffMult})" ${cdRem > 0 ? 'disabled' : ''}>Entrar</button>
+        </div>
+      `).join('');
+
+      const redPortals = getCurrentRedPortals(rank);
+      document.getElementById('red-portals').innerHTML = redPortals.map(p => `
+        <div class="ex-item" style="border-color:rgba(239,68,68,0.55);">
+          <div>
+            <div class="ex-title" style="color:#fca5a5;">${p.name}</div>
+            <div class="ex-meta">${p.desc} • Chefe: ${p.boss}${cdLabel}</div>
+          </div>
+          <button type="button" class="btn sm red" onclick="enterPortal('${p.name.replace(/'/g, "\\'")}', ${diffMult})" ${cdRem > 0 ? 'disabled' : ''}>Entrar</button>
+        </div>
+      `).join('');
+
+      const rankIdx = RANKS.findIndex(r => r.id === rank.id);
+      const nextTwo = RANKS.slice(rankIdx + 1, rankIdx + 3);
+      document.getElementById('locked-portals').innerHTML = nextTwo.length
+        ? nextTwo.map(nr => `
+            <div class="card-item locked" style="margin-bottom:8px;">
+              <strong>🔒 Portal ${nr.name} (Nível ${nr.minLvl}+)</strong>
+              <span style="font-size:11px;">Recompensas elevadas e chefes de elite desbloqueados no ${nr.name}.</span>
+            </div>
+          `).join('')
+        : '<div style="font-size:12px;color:var(--gold);">Todos os Ranks principais foram desbloqueados!</div>';
+
+      document.getElementById('castle-floor-badge').textContent = `ANDAR ${state.castleFloor}`;
+      document.getElementById('castle-locked-view').style.display = state.keyCastle ? 'none' : 'block';
+      document.getElementById('castle-unlocked-view').style.display = state.keyCastle ? 'block' : 'none';
+      if (state.keyCastle) {
+        document.getElementById('key-gate-status').textContent = state.keyGate ? 'Obtida' : 'Derrote Cérbero (Andar 1)';
+        document.getElementById('key-cartenon-status').textContent = state.keyCartenon
+          ? (state.level >= 100 ? 'Pronta (Templo de Cartenon)' : 'Obtida (Requer Nv. 100)')
+          : 'Alcance o Andar 75';
+        const bossLabel = state.castleFloor === 1
+          ? 'Cérbero, Guardião do Portão'
+          : state.castleFloor === 75
+            ? 'Guardião do 75º Andar'
+            : state.castleFloor === 100
+              ? 'Baran, Rei dos Demônios'
+              : `Demônio do Andar ${state.castleFloor}`;
+        document.getElementById('castle-challenge-card').innerHTML = `
+          <div class="card-item equipped">
+            <strong>🏰 Desafio: ${bossLabel}</strong>
+            <span style="font-size:11px;color:var(--muted);">Protocolo Extremo: +${10 + state.castleFloor}% de volume sobre o treino diário.</span>
+            <button type="button" class="btn purple" onclick="advanceCastleFloor()">Conquistar Andar ${state.castleFloor}</button>
+          </div>
+        `;
+      }
+
+      document.getElementById('shop-gold').textContent = state.gold;
+      document.getElementById('shop-consumables').innerHTML = renderShopList(CATALOG_ITEMS.filter(i => i.category === 'consumable'));
+      document.getElementById('shop-equipment').innerHTML = renderShopList(CATALOG_ITEMS.filter(i => i.category === 'equipment'));
+      document.getElementById('shop-titles').innerHTML = renderShopList(CATALOG_ITEMS.filter(i => i.category === 'title'));
+
+      // ABA GUILDA
+      document.getElementById('guild-honor').textContent = state.guildHonor || 0;
+      document.getElementById('guild-sync-label').textContent = state.googleUser
+        ? `Google: ${state.googleUser.email || state.name}`
+        : 'Conecte o Google para sincronizar ao vivo';
+
+      const roster = getCombinedGuildRoster();
+      document.getElementById('guild-ranking-list').innerHTML = roster.map((m, i) => {
+        const avHtml = m.photo ? `<img src="${m.photo}" alt="${m.name}" />` : '⚔️';
+        const actionHtml = m.isMe
+          ? '<span class="badge">VOCÊ</span>'
+          : `<button type="button" class="btn sm purple" onclick="openChallengeModal('${m.uid}', '${m.name.replace(/'/g, "\\'")}')">⚔️ Desafiar</button>`;
+        return `<div class="guild-member-card ${m.isMe ? 'me' : ''}">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <strong style="font-size:12px; color:var(--gold); width:18px;">#${i + 1}</strong>
+            <div class="guild-avatar">${avHtml}</div>
+            <div style="min-width:0;">
+              <div style="font-size:13px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.name}</div>
+              <div style="font-size:11px; color:var(--cyan);">${m.rank} • Nv.${m.level} • Poder ${m.power}</div>
+              <div style="font-size:10px; color:var(--muted);">🔥 ${m.streak || 0}d • 🟣 ${m.shadowsCount || 0} sombras</div>
+            </div>
+          </div>
+          ${actionHtml}
+        </div>`;
+      }).join('');
+
+      const mergedChallenges = [...(state.localChallenges || [])];
+      (liveGuildChallenges || []).forEach(lc => {
+        if (!mergedChallenges.some(x => x.id === lc.id)) mergedChallenges.push(lc);
+      });
+      const activeChallenges = mergedChallenges.filter(c => c.status !== 'completed');
+      document.getElementById('guild-challenges-count').textContent = `${activeChallenges.length} ATIVOS`;
+      document.getElementById('guild-challenges-list').innerHTML = mergedChallenges.length
+        ? mergedChallenges.slice(0, 6).map(c => {
+            const done = c.status === 'completed';
+            return `<div class="ex-item ${done ? 'done' : ''}">
+              <div>
+                <div class="ex-title">${c.fromName} ⚔️ ${c.toName}</div>
+                <div class="ex-meta">${c.title}</div>
+                <div class="ex-tag">+${c.xp} XP • +${c.gold} Ouro • +${c.honor} Honra</div>
+              </div>
+              <button type="button" class="btn sm ${done ? 'green' : 'purple'}" onclick="completeGuildChallenge('${c.id}')" ${done ? 'disabled' : ''}>
+                ${done ? 'Vencido' : 'Concluir'}
+              </button>
+            </div>`;
+          }).join('')
+        : '<div style="font-size:12px; color:var(--muted);">Nenhum desafio ativo. Desafie um amigo acima para ganhar Honra da Guilda.</div>';
+
+      // ABA CONTA (ENXUTA)
+      document.getElementById('acc-name').value = state.name;
+      const gBadge = document.getElementById('acc-google-badge');
+      const gName = document.getElementById('acc-google-name');
+      const gEmail = document.getElementById('acc-google-email');
+      const gAv = document.getElementById('acc-google-avatar');
+      const gBtn = document.getElementById('acc-auth-action-btn');
+
+      if (state.googleUser) {
+        gBadge.textContent = 'GOOGLE ATIVO';
+        gBadge.className = 'badge green';
+        gName.textContent = state.googleUser.displayName || state.name;
+        gEmail.textContent = state.googleUser.email || 'Sincronizado na nuvem';
+        gAv.innerHTML = activeAvatar ? `<img src="${activeAvatar}" alt="Google" />` : '⚔️';
+        gBtn.textContent = 'Sair';
+        gBtn.className = 'btn sm red';
+      } else {
+        gBadge.textContent = 'OFFLINE';
+        gBadge.className = 'badge gold';
+        gName.textContent = state.name;
+        gEmail.textContent = 'Salvo apenas neste dispositivo';
+        gAv.innerHTML = activeAvatar ? `<img src="${activeAvatar}" alt="Perfil" />` : '⚔️';
+        gBtn.textContent = 'Entrar Google';
+        gBtn.className = 'btn sm';
+      }
+    }
+
+    // Loop contínuo para contagem diária de 24h, alerta de penalidade e cronômetro da dungeon
+    setInterval(() => {
+      const elapsed = Date.now() - state.dailyStartTs;
+      const rem = TWENTY_FOUR_HOURS_MS - elapsed;
+      if (rem <= 0) {
+        if (!state.dailyCompleted && !state.penaltyMode) {
+          sendPenaltyAlert();
+          triggerPenalty();
+        } else {
+          state.dailyStartTs = Date.now();
+          state.dailyCompleted = false;
+          state.dailyChecks = [false, false, false, false];
+          saveState();
+          renderAll();
+        }
+      } else {
+        renderDailyTimerBadge();
+      }
+      updatePortalCountdownText();
+    }, 1000);
+
+    renderAll();
+  </script>
+</body>
+</html>

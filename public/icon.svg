@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#0d2347" />
+      <stop offset="55%" stop-color="#061024" />
+      <stop offset="100%" stop-color="#040812" />
+    </radialGradient>
+    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7dd3fc" />
+      <stop offset="50%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c084fc" />
+      <stop offset="100%" stop-color="#7e22ce" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bgGrad)" />
+  <rect x="28" y="28" width="456" height="456" rx="76" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="4" />
+  <polygon points="256,74 422,170 422,342 256,438 90,342 90,170" fill="none" stroke="url(#cyanGrad)" stroke-width="10" stroke-linejoin="round" />
+  <polygon points="256,102 396,184 396,328 256,410 116,328 116,184" fill="#07152e" fill-opacity="0.85" stroke="#a855f7" stroke-opacity="0.55" stroke-width="4" />
+  <!-- Stylized Shadow Monarch Dagger / Crest -->
+  <path d="M256 122 L292 238 L256 390 L220 238 Z" fill="url(#cyanGrad)" />
+  <path d="M256 122 L256 390 L220 238 Z" fill="#e0f2fe" fill-opacity="0.65" />
+  <path d="M180 248 L256 276 L332 248 L256 262 Z" fill="url(#purpleGrad)" />
+  <circle cx="256" cy="256" r="14" fill="#e0f2fe" stroke="#040812" stroke-width="4" />
+</svg>
