@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { ALL_SHADOWS, AVATAR_PRESETS, CHALLENGE_TYPES } from '../data/gameData';
-import { isNativeAndroidApk, openOnlineWebApp } from '../firebase';
 import type { ActivePortalSession, GameState } from '../types/game';
 import { getActiveAvatarSrc, getCombatPower, getEffectiveStats, getRankObj } from '../utils/workoutEngine';
 
@@ -24,92 +23,55 @@ export const AuthGateModal: React.FC<AuthGateModalProps> = ({
 }) => {
   if (!open) return null;
 
-  const isApk = isNativeAndroidApk();
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#02050c]/90 p-4 backdrop-blur-md">
       <div className="sys-window w-full max-w-md rounded-2xl border-[var(--sys-accent)] p-5 text-center shadow-[0_0_32px_var(--sys-accent-glow)]">
         <div className="mb-1 text-4xl" aria-hidden="true">⚔️</div>
         <div className="text-[11px] font-extrabold uppercase tracking-widest text-[var(--sys-accent)]">
-          {isApk ? '[MODO LOCAL · ANDROID .APK]' : '[CONEXÃO ONLINE · O SISTEMA]'}
+          [CONEXÃO ONLINE · O SISTEMA]
         </div>
         <h2 className="font-display mt-1 text-xl font-bold text-white">ERGA-SE: Workout</h2>
 
-        {isApk ? (
-          <>
-            <p className="mt-2 text-xs leading-relaxed text-slate-300">
-              No aplicativo <strong>.APK</strong> instalado fora da Play Store, o pop-up de login
-              Google não é suportado pelo WebView sem SHA-1 cadastrada no Firebase. Todo o sistema
-              de treino, portais e salvamento automático funciona normalmente no aparelho com backup{' '}
-              <strong>.JSON</strong>.
-            </p>
-            <div className="mt-3 rounded-lg border border-sky-500/40 bg-sky-500/10 p-2.5 text-left text-[11px] leading-relaxed text-sky-100">
-              Para usar a <strong>Guilda Online e Boss Cooperativo</strong> com sua conta Google,
-              abra a versão Web no Chrome e sincronize seu progresso via{' '}
-              <strong>Exportar / Importar .JSON</strong>.
-            </div>
-            <button
-              type="button"
-              onClick={onContinueOffline}
-              className="mt-4 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--sys-accent)] bg-sky-500/20 px-4 py-2.5 text-sm font-bold text-white shadow-[0_0_14px_var(--sys-accent-glow)] transition-transform active:scale-[0.98]"
-            >
-              Continuar Offline (Local + .JSON)
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                openOnlineWebApp().catch(() => {});
-              }}
-              className="mt-2.5 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200/80 bg-white px-4 py-2 text-xs font-bold text-slate-900 shadow transition-transform active:scale-[0.98]"
-            >
-              <span aria-hidden="true">🌐</span>
-              Abrir Versão Web no Chrome (Login Google)
-            </button>
-          </>
-        ) : (
-          <>
-            <p className="mt-2 text-xs leading-relaxed text-slate-300">
-              Entre com sua <strong>Conta Google</strong> para salvar seu progresso na nuvem em tempo
-              real, adicionar amigos na Guilda, enviar duelos e derrotar o Boss Semanal em
-              cooperação!
-            </p>
+        <p className="mt-2 text-xs leading-relaxed text-slate-300">
+          Conecte sua <strong>Conta Google</strong> para salvar seu progresso na nuvem, adicionar
+          amigos na Guilda, enviar duelos e derrotar o Boss Semanal em cooperação — ou jogue agora
+          mesmo no modo offline com salvamento local e backup <strong>.JSON</strong>.
+        </p>
 
-            {authError && (
-              <div className="mt-3 rounded-lg border border-red-500/60 bg-red-500/15 p-2.5 text-xs text-red-200">
-                {authError}
-              </div>
-            )}
-
-            <button
-              type="button"
-              disabled={authBusy}
-              onClick={onGoogleLogin}
-              className="mt-4 flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-900 shadow-lg transition-transform active:scale-[0.98] disabled:opacity-60"
-            >
-              <span aria-hidden="true">🔵</span>
-              {authBusy ? 'Conectando ao Google...' : 'Entrar com Google (Online)'}
-            </button>
-
-            <div className="mt-3 flex gap-2">
-              <button
-                type="button"
-                disabled={authBusy}
-                onClick={onContinueOffline}
-                className="min-h-[42px] flex-1 rounded-lg border border-[var(--sys-border)] bg-[#0f1c38] px-3 py-2 text-xs font-bold text-slate-300"
-              >
-                Jogar Offline (Local)
-              </button>
-              <button
-                type="button"
-                disabled={authBusy}
-                onClick={onClose}
-                className="min-h-[42px] rounded-lg border border-red-500/50 bg-red-500/15 px-3 py-2 text-xs font-bold text-red-200"
-              >
-                Fechar
-              </button>
-            </div>
-          </>
+        {authError && (
+          <div className="mt-3 rounded-lg border border-red-500/60 bg-red-500/15 p-2.5 text-left text-xs leading-relaxed text-red-200">
+            {authError}
+          </div>
         )}
+
+        <button
+          type="button"
+          disabled={authBusy}
+          onClick={onGoogleLogin}
+          className="mt-4 flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-900 shadow-lg transition-transform active:scale-[0.98] disabled:opacity-60"
+        >
+          <span aria-hidden="true">🔵</span>
+          {authBusy ? 'Conectando ao Google...' : 'Entrar com Google (Online)'}
+        </button>
+
+        <div className="mt-3 flex gap-2">
+          <button
+            type="button"
+            disabled={authBusy}
+            onClick={onContinueOffline}
+            className="min-h-[44px] flex-1 rounded-lg border border-[var(--sys-border)] bg-[#0f1c38] px-3 py-2 text-xs font-bold text-slate-200"
+          >
+            Jogar Offline (Local + .JSON)
+          </button>
+          <button
+            type="button"
+            disabled={authBusy}
+            onClick={onClose}
+            className="min-h-[44px] rounded-lg border border-red-500/50 bg-red-500/15 px-3 py-2 text-xs font-bold text-red-200"
+          >
+            Fechar
+          </button>
+        </div>
       </div>
     </div>
   );

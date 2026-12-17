@@ -416,7 +416,7 @@ export function createInitialSeedState(nowMs: number = Date.now()): GameState {
 
   return {
     schemaVersion: SCHEMA_VERSION,
-    authDismissed: true,
+    authDismissed: false,
     googleUser: {
       uid: 'd3622ff3-14a7-4708-b3f5-45ee101152ba',
       displayName: 'Victor Henrick',

@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { WEEKLY_BOSS_TEMPLATES } from '../data/gameData';
-import { isNativeAndroidApk } from '../firebase';
 import type { GameState, GuildFriend } from '../types/game';
 import {
   calculateHunterBossDamage,
@@ -166,15 +165,11 @@ export const GuildTab: React.FC<GuildTabProps> = ({
             >
               {isOnline
                 ? '🟢 GUILDA CONECTADA EM TEMPO REAL (FIREBASE)'
-                : isNativeAndroidApk()
-                ? '📱 MODO OFFLINE (.APK) · USE O CHROME PARA GUILDA ONLINE'
                 : '⚪ MODO OFFLINE · CONECTE SUA CONTA GOOGLE'}
             </div>
             <p className="mt-0.5 text-[11px] text-slate-300">
               {isOnline
                 ? `Logado como ${state.googleUser?.email || state.name}. Ataques ao Boss e duelos sincronizam ao vivo com amigos.`
-                : isNativeAndroidApk()
-                ? 'No .APK, seus ataques e treinos ficam salvos localmente (.JSON). Abra no Chrome para login Google e co-op ao vivo.'
                 : 'Entre com Google para adicionar amigos reais, enviar duelos online e enfrentar o Boss juntos ao vivo.'}
             </p>
           </div>
@@ -192,7 +187,7 @@ export const GuildTab: React.FC<GuildTabProps> = ({
               onClick={onOpenAuthModal}
               className="min-h-[40px] shrink-0 rounded-lg border border-emerald-400 bg-emerald-500/20 px-3.5 py-1.5 text-xs font-bold uppercase text-emerald-100"
             >
-              {isNativeAndroidApk() ? '🌐 Web / Chrome' : 'Entrar com Google'}
+              Entrar com Google
             </button>
           )}
         </div>

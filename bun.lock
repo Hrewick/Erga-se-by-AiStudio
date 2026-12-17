@@ -9,6 +9,7 @@
         "@capacitor/browser": "^7.0.0",
         "@capacitor/core": "^7.0.0",
         "@capacitor/local-notifications": "^7.0.0",
+        "@capgo/capacitor-social-login": "7.19.1",
         "@firebase/eslint-plugin-security-rules": "^0.0.2",
         "@google/genai": "^2.4.0",
         "@tailwindcss/vite": "^4.3.3",
@@ -230,6 +231,8 @@
     "@capacitor/core": ["@capacitor/core@7.6.11", "", { "dependencies": { "tslib": "^2.1.0" } }, "sha512-A5nsGGrbne4G067p67H+wT0Nu46kIuWC8vMm0fButl8R7ia7x+j+pwAjEVfkz7ilPu6C0Ab3gwNhLIWp0kLXfQ=="],
 
     "@capacitor/local-notifications": ["@capacitor/local-notifications@7.0.7", "", { "peerDependencies": { "@capacitor/core": ">=7.0.0" } }, "sha512-3qSpa8PpVMONHqBOaJ4RbA/lB5vOdEngtep0myGmP3S56gShPScDCotbw7dwmQy3NCdY4Up9nH3ySrGvUh2jZg=="],
+
+    "@capgo/capacitor-social-login": ["@capgo/capacitor-social-login@7.19.1", "", { "peerDependencies": { "@capacitor/core": ">=7.0.0" } }, "sha512-OoFoWPVsRIjPL/ADjUr1bdJlJvAf7uLUeqwiygTFUgnEl/NXcRMR3h0p/5USlW3DkegDv/C8d8gOQjxMkfKmzw=="],
 
     "@esbuild/aix-ppc64": ["@esbuild/aix-ppc64@0.28.2", "", { "os": "aix", "cpu": "ppc64" }, "sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ=="],
 

@@ -30,8 +30,9 @@ import {
 } from './data/gameData';
 import {
   auth,
+  formatGoogleAuthErrorMessage,
   isNativeAndroidApk,
-  signInWithGooglePopup,
+  signInWithGoogleAccount,
   signOutFirebase
 } from './firebase';
 import type {
@@ -239,6 +240,9 @@ export function App() {
         }
         return;
       }
+
+      setAuthModalOpen(false);
+      setAuthError('');
 
       try {
         const { mergedState, hadCloudSave } = await loadCloudUserSave(user, stateRef.current);
@@ -1283,24 +1287,15 @@ export function App() {
 
   // --- Audio & Account ---
   const handleGoogleSignIn = async () => {
-    if (isNativeAndroidApk()) {
-      setAuthError('');
-      setAuthModalOpen(true);
-      return;
-    }
     setAuthBusy(true);
     setAuthError('');
     try {
-      await signInWithGooglePopup();
+      await signInWithGoogleAccount();
       setAuthModalOpen(false);
-      showToast('🌐 Conectado com Google! Sincronizando Guilda...');
+      showToast('🌐 Conectado com Google! Sincronizando nuvem e Guilda...');
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Falha no login Google.';
-      if (msg.includes('popup-closed-by-user')) {
-        setAuthError('Login cancelado. Clique novamente para entrar com Google.');
-      } else {
-        setAuthError('Não foi possível abrir o login Google. Verifique se pop-ups estão permitidos.');
-      }
+      console.error('Google Sign-In error:', err);
+      setAuthError(formatGoogleAuthErrorMessage(err, isNativeAndroidApk()));
     } finally {
       setAuthBusy(false);
     }
@@ -1622,7 +1617,7 @@ export function App() {
             onCopyFriendCode={handleCopyFriendCode}
             onDisconnectGoogle={async () => {
               await signOutFirebase().catch(() => {});
-              setState((prev) => ({ ...prev, googleUser: null }));
+              setState((prev) => ({ ...prev, authDismissed: true, googleUser: null }));
               showToast('Desconectado do Google. Dados locais mantidos.');
             }}
             onOpenApkGuide={() => setApkModalOpen(true)}

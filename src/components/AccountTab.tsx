@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { isNativeAndroidApk } from '../firebase';
 import type { GameState } from '../types/game';
 import { getFriendCodeForUid } from '../utils/cloudSync';
 import { getActiveAvatarSrc } from '../utils/workoutEngine';
@@ -45,7 +44,6 @@ export const AccountTab: React.FC<AccountTabProps> = ({
   const [nameInput, setNameInput] = useState(state.name);
   const avatarSrc = getActiveAvatarSrc(state);
   const myFriendCode = firebaseUid ? getFriendCodeForUid(firebaseUid) : '';
-  const isApk = isNativeAndroidApk();
 
   useEffect(() => {
     setNameInput(state.name);
@@ -64,7 +62,7 @@ export const AccountTab: React.FC<AccountTabProps> = ({
                 isOnline ? 'text-emerald-300' : 'text-yellow-300'
               }`}
             >
-              {isOnline ? '🟢 ONLINE (FIREBASE)' : isApk ? '📱 OFFLINE (APK)' : '⚪ OFFLINE'}
+              {isOnline ? '🟢 ONLINE (FIREBASE)' : '⚪ OFFLINE'}
             </span>
           </div>
 
@@ -89,9 +87,7 @@ export const AccountTab: React.FC<AccountTabProps> = ({
                 <div className="truncate text-xs text-slate-400">
                   {isOnline
                     ? state.googleUser?.email || 'Autenticado no Firebase'
-                    : isApk
-                    ? 'Salvo localmente no aparelho (.JSON disponível abaixo)'
-                    : 'Modo offline — faça login com Google para sincronizar na nuvem'}
+                    : 'Modo offline — conecte sua Conta Google ou use backup .JSON'}
                 </div>
               </div>
             </div>
@@ -109,7 +105,7 @@ export const AccountTab: React.FC<AccountTabProps> = ({
                 onClick={onOpenAuthModal}
                 className="min-h-[40px] shrink-0 rounded-lg border border-emerald-400 bg-emerald-500/20 px-3 py-1.5 text-xs font-bold text-emerald-100"
               >
-                {isApk ? '🌐 Web / Chrome' : 'Entrar Google'}
+                Entrar Google
               </button>
             )}
           </div>
@@ -147,9 +143,8 @@ export const AccountTab: React.FC<AccountTabProps> = ({
             </div>
           ) : (
             <p className="mt-2.5 text-[11px] leading-relaxed text-slate-400">
-              {isApk
-                ? 'No APK, seu progresso é salvo automaticamente no dispositivo e pode ser exportado/importado em .JSON. Para login Google na nuvem, abra a versão Web no Chrome.'
-                : 'Conecte sua conta Google para salvar seu progresso automaticamente na nuvem e jogar a Guilda e o Boss Cooperativo ao vivo com amigos.'}
+              Conecte sua Conta Google para salvar na nuvem e jogar a Guilda e o Boss Cooperativo ao
+              vivo, ou continue salvando localmente no aparelho com exportação/importação .JSON.
             </p>
           )}
         </div>
