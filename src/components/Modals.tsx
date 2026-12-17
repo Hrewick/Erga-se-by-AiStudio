@@ -547,7 +547,7 @@ export const ApkGuideModal: React.FC<ApkGuideModalProps> = ({ open, onClose }) =
           </div>
           <p>
             Para compilar o binário <strong>.APK instalável</strong>, o projeto já está pronto com{' '}
-            <code className="text-sky-300">capacitor.config.ts</code> (
+            <code className="text-sky-300">capacitor.config.json</code> (
             <code className="text-sky-300">appId: com.ergase.workout</code>,{' '}
             <code className="text-sky-300">webDir: dist</code>). Como este servidor web não possui
             Android SDK/Gradle instalados, baixe o código e rode localmente no seu PC com Android

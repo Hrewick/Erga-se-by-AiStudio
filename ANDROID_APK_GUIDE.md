@@ -1,6 +1,6 @@
 # ERGA-SE: Workout — Guia de Empacotamento Android (.APK)
 
-O projeto já inclui `capacitor.config.ts` (`appId: com.ergase.workout`, `webDir: dist`) e o workflow automático **`.github/workflows/build-apk.yml`** para compilar o `.APK` na nuvem via GitHub Actions.
+O projeto já inclui `capacitor.config.json` (`appId: com.ergase.workout`, `webDir: dist`) e o workflow automático **`.github/workflows/build-apk.yml`** para compilar o `.APK` na nuvem via GitHub Actions.
 
 ## Opção 1: Compilar e Baixar `.APK` pelo GitHub Actions (Recomendado)
 
