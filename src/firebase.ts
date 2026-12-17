@@ -180,6 +180,16 @@ function tagStageError(stage: string, err: unknown): Error {
   return tagged;
 }
 
+function isGoogleReauthError(err: unknown): boolean {
+  const detail = extractAuthErrorDetail(err, 'google-picker');
+  const combined = `${detail.code} ${detail.message}`.toLowerCase();
+  return (
+    combined.includes('reauth failed') ||
+    combined.includes('[16]') ||
+    /\b16\b/.test(combined)
+  );
+}
+
 export async function signInWithGoogleAccount() {
   if (isNativeAndroidApk()) {
     try {
@@ -196,8 +206,29 @@ export async function signInWithGoogleAccount() {
           style: 'standard'
         }
       });
-    } catch (err) {
-      throw tagStageError('google-picker', err);
+    } catch (primaryErr) {
+      if (isGoogleReauthError(primaryErr)) {
+        // Clear any stale Android Credential Manager cache before attempting bottom-sheet fallback
+        await SocialLogin.logout({ provider: 'google' }).catch(() => {});
+        try {
+          loginRes = await SocialLogin.login({
+            provider: 'google',
+            options: {
+              style: 'bottom',
+              filterByAuthorizedAccounts: false,
+              autoSelectEnabled: false,
+              forcePrompt: true
+            }
+          });
+        } catch (fallbackErr) {
+          throw tagStageError(
+            'google-picker',
+            isGoogleReauthError(fallbackErr) ? fallbackErr : primaryErr
+          );
+        }
+      } else {
+        throw tagStageError('google-picker', primaryErr);
+      }
     }
 
     if (loginRes.provider !== 'google') {
@@ -253,6 +284,14 @@ export function formatGoogleAuthErrorMessage(err: unknown, isNative: boolean): s
   }
 
   if (isNative) {
+    if (
+      combined.includes('reauth failed') ||
+      combined.includes('[16]') ||
+      /\b16\b/.test(combined)
+    ) {
+      return `Não foi possível reautenticar sua Conta Google no Android (código 16). Confira se sua conta Google está ativa nas Configurações do aparelho, se o app com.ergase.workout possui a assinatura SHA-1 / SHA-256 correta no Firebase Console (${firebaseConfig.projectId}) e se seu e-mail tem acesso na Tela de Consentimento OAuth. Você pode tentar novamente ou jogar no modo offline com backup .JSON.\nDetalhe: ${detail.rawSummary}`;
+    }
+
     if (
       combined.includes('28444') ||
       combined.includes('developer console') ||
