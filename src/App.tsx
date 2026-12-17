@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { App as CapacitorApp } from '@capacitor/app';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { AccountTab } from './components/AccountTab';
 import { BottomNav } from './components/BottomNav';
@@ -27,7 +28,12 @@ import {
   createFreshResetState,
   ONE_HOUR_MS
 } from './data/gameData';
-import { auth, signInWithGooglePopup, signOutFirebase } from './firebase';
+import {
+  auth,
+  isNativeAndroidApk,
+  signInWithGooglePopup,
+  signOutFirebase
+} from './firebase';
 import type {
   BossContribution,
   ConsumableId,
@@ -38,7 +44,22 @@ import type {
   StatKey,
   TabId
 } from './types/game';
-import { isBgmPlaying, playSystemSfx, startSystemBgm, stopSystemBgm } from './utils/audio';
+import {
+  isBgmPlaying,
+  pauseAllAudioForBackground,
+  playSystemSfx,
+  startSystemBgm,
+  stopSystemBgm,
+  subscribeBgmState
+} from './utils/audio';
+import {
+  cancelRestCompletedNotification,
+  fireRestCompletedWebNotification,
+  hasNotificationPermission,
+  requestWorkoutNotificationPermission,
+  scheduleDailyBrasiliaReminder,
+  scheduleRestCompletedNotification
+} from './utils/notifications';
 import {
   attackBossAsMainPlayer,
   ensureBossWeekAndDaySync,
@@ -122,6 +143,8 @@ export function App() {
   const toastTimerRef = useRef<number | null>(null);
   const mutedRef = useRef<boolean>(state.muted);
   mutedRef.current = state.muted;
+  const restLabelRef = useRef<string>(restLabel);
+  restLabelRef.current = restLabel;
   const stateRef = useRef<GameState>(state);
   stateRef.current = state;
   const lastSyncedSigRef = useRef<string>('');
@@ -148,6 +171,60 @@ export function App() {
       setBgmActive(false);
     }
   }, [state]);
+
+  // Pause Web Audio & AudioContext when app goes to background or screen locks, and sync daily reminder if allowed
+  useEffect(() => {
+    const unsubBgm = subscribeBgmState(setBgmActive);
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        pauseAllAudioForBackground();
+      }
+    };
+    const handlePageHide = () => {
+      pauseAllAudioForBackground();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', handlePageHide);
+
+    let activeStateHandle: { remove: () => Promise<void> } | null = null;
+    let pauseHandle: { remove: () => Promise<void> } | null = null;
+    if (isNativeAndroidApk()) {
+      CapacitorApp.addListener('appStateChange', ({ isActive }) => {
+        if (!isActive) {
+          pauseAllAudioForBackground();
+        }
+      })
+        .then((handle) => {
+          activeStateHandle = handle;
+        })
+        .catch(() => {});
+      CapacitorApp.addListener('pause', () => {
+        pauseAllAudioForBackground();
+      })
+        .then((handle) => {
+          pauseHandle = handle;
+        })
+        .catch(() => {});
+
+      hasNotificationPermission()
+        .then((granted) => {
+          if (granted) {
+            scheduleDailyBrasiliaReminder(stateRef.current.alarmTime).catch(() => {});
+          }
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      unsubBgm();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', handlePageHide);
+      if (activeStateHandle) activeStateHandle.remove().catch(() => {});
+      if (pauseHandle) pauseHandle.remove().catch(() => {});
+    };
+  }, []);
 
   // Firebase Auth listener + Cloud Save Hydration
   useEffect(() => {
@@ -356,6 +433,8 @@ export function App() {
         if (prevSec === null) return null;
         if (prevSec <= 1) {
           playSystemSfx('rest', mutedRef.current);
+          cancelRestCompletedNotification().catch(() => {});
+          fireRestCompletedWebNotification(restLabelRef.current).catch(() => {});
           showToast('⏱️ Descanso finalizado! Próxima série.');
           return null;
         }
@@ -612,21 +691,18 @@ export function App() {
     setState((prev) => ({ ...prev, dumbbellKg: safeKg }));
   };
 
-  const handleEnableNotifications = () => {
-    if (!('Notification' in window)) {
-      showToast('Este dispositivo/navegador não suporta notificações web.');
+  const handleEnableNotifications = async () => {
+    const perm = await requestWorkoutNotificationPermission();
+    if (!perm.granted) {
+      showToast(perm.message);
       return;
     }
-    Notification.requestPermission().then((perm) => {
-      if (perm === 'granted') {
-        new Notification('ERGA-SE: Workout', {
-          body: `Sistema ativo! Lembrete configurado para ${state.alarmTime} (Brasília).`
-        });
-        showToast('Alertas ativados!');
-      } else {
-        showToast('Permissão de notificação negada.');
-      }
-    });
+    const scheduled = await scheduleDailyBrasiliaReminder(state.alarmTime, { notifyNow: true });
+    if (scheduled) {
+      showToast(`🔔 Alertas ativados para ${state.alarmTime} (Brasília)!`);
+    } else {
+      showToast('Permissão concedida, mas não foi possível agendar o alerta.');
+    }
   };
 
   // --- Equip & Shadows ---
@@ -1207,6 +1283,11 @@ export function App() {
 
   // --- Audio & Account ---
   const handleGoogleSignIn = async () => {
+    if (isNativeAndroidApk()) {
+      setAuthError('');
+      setAuthModalOpen(true);
+      return;
+    }
     setAuthBusy(true);
     setAuthError('');
     try {
@@ -1393,7 +1474,7 @@ export function App() {
   const midnightCountdown = formatCountdownHHMMSS(getSecondsUntilBrasiliaMidnight(nowMs));
 
   return (
-    <div className="min-h-dvh pb-24">
+    <div className="min-h-dvh pb-[calc(5.25rem+var(--safe-bottom))]">
       <TopBar
         state={state}
         brasiliaClock={brasiliaClockStr}
@@ -1406,13 +1487,13 @@ export function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-16 left-1/2 z-50 max-w-[92vw] -translate-x-1/2 rounded-full border border-[var(--sys-accent)] bg-[#0b1936]/95 px-4 py-2 text-center text-xs font-bold text-white shadow-[0_0_18px_var(--sys-accent-glow)]"
+          className="fixed top-[calc(4.5rem+var(--safe-top))] left-1/2 z-50 max-w-[92vw] -translate-x-1/2 rounded-full border border-[var(--sys-accent)] bg-[#0b1936]/95 px-4 py-2 text-center text-xs font-bold text-white shadow-[0_0_18px_var(--sys-accent-glow)]"
         >
           {toastMsg}
         </div>
       )}
 
-      <main className="mx-auto max-w-5xl px-3.5 py-4 sm:px-5">
+      <main className="mx-auto max-w-5xl pt-4 pb-4 pl-[max(0.875rem,var(--safe-left))] pr-[max(0.875rem,var(--safe-right))] sm:pl-[max(1.25rem,var(--safe-left))] sm:pr-[max(1.25rem,var(--safe-right))]">
         <div className="mb-3 flex justify-end empty:hidden">
           <PWAInstallButton variant="compact" />
         </div>
@@ -1426,9 +1507,11 @@ export function App() {
             onStartRest={(sec, lbl) => {
               setRestLabel(lbl);
               setRestSecondsLeft(sec);
+              scheduleRestCompletedNotification(sec, lbl).catch(() => {});
             }}
             onCancelRest={() => {
               setRestSecondsLeft(null);
+              cancelRestCompletedNotification().catch(() => {});
               showToast('⏹️ Cronômetro de descanso cancelado.');
             }}
             onToggleCheck={handleToggleDailyCheck}
@@ -1451,7 +1534,16 @@ export function App() {
             onCompletePromotion={handleCompletePromotion}
             onToggleEquipment={handleToggleEquipment}
             onUpdateDumbbellKg={handleUpdateDumbbellKg}
-            onUpdateAlarmTime={(time) => setState((prev) => ({ ...prev, alarmTime: time }))}
+            onUpdateAlarmTime={(time) => {
+              setState((prev) => ({ ...prev, alarmTime: time }));
+              hasNotificationPermission()
+                .then((granted) => {
+                  if (granted) {
+                    scheduleDailyBrasiliaReminder(time).catch(() => {});
+                  }
+                })
+                .catch(() => {});
+            }}
             onEnableNotifications={handleEnableNotifications}
           />
         )}

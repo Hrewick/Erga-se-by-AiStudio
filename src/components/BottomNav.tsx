@@ -21,9 +21,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab }) 
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--sys-border)] bg-[#040812]/96 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
+      className="fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--sys-border)] bg-[#040812]/96 pt-1 pb-[max(0.25rem,var(--safe-bottom))] pl-[var(--safe-left)] pr-[var(--safe-right)] backdrop-blur-md"
     >
-      <div className="mx-auto grid max-w-5xl grid-cols-8 px-1 py-1">
+      <div className="mx-auto grid max-w-5xl grid-cols-8 px-1 py-0.5">
         {NAV_ITEMS.map((item) => {
           const active = activeTab === item.id;
           return (

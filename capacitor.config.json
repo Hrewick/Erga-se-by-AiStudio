@@ -9,7 +9,8 @@
     "backgroundColor": "#040812",
     "allowMixedContent": false,
     "captureInput": true,
-    "webContentsDebuggingEnabled": false
+    "webContentsDebuggingEnabled": false,
+    "adjustMarginsForEdgeToEdge": "auto"
   },
   "plugins": {
     "SplashScreen": {
@@ -20,6 +21,9 @@
     "StatusBar": {
       "style": "DARK",
       "backgroundColor": "#040812"
+    },
+    "LocalNotifications": {
+      "iconColor": "#38BDF8"
     }
   }
 }

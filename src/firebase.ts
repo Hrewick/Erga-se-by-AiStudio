@@ -1,3 +1,5 @@
+import { Browser } from '@capacitor/browser';
+import { Capacitor } from '@capacitor/core';
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
@@ -8,6 +10,21 @@ export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+export const LIVE_WEB_APP_URL =
+  'https://ais-pre-y6ohwvc4pnpxd7fsduuhi5-164341491960.us-east1.run.app';
+
+export function isNativeAndroidApk(): boolean {
+  return Capacitor.isNativePlatform();
+}
+
+export async function openOnlineWebApp(): Promise<void> {
+  if (Capacitor.isNativePlatform()) {
+    await Browser.open({ url: LIVE_WEB_APP_URL });
+    return;
+  }
+  window.open(LIVE_WEB_APP_URL, '_blank', 'noopener,noreferrer');
+}
 
 export enum OperationType {
   CREATE = 'create',
@@ -74,6 +91,9 @@ export async function testConnection(): Promise<boolean> {
 }
 
 export async function signInWithGooglePopup() {
+  if (isNativeAndroidApk()) {
+    throw new Error('CAPACITOR_GOOGLE_POPUP_UNSUPPORTED');
+  }
   return signInWithPopup(auth, googleProvider);
 }
 

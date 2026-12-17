@@ -2,6 +2,25 @@ let bgmCtx: AudioContext | null = null;
 let bgmMasterGain: GainNode | null = null;
 let bgmTimer: number | null = null;
 let bgmActive = false;
+const activeSfxContexts = new Set<AudioContext>();
+const bgmStateListeners = new Set<(playing: boolean) => void>();
+
+function notifyBgmListeners(): void {
+  bgmStateListeners.forEach((cb) => {
+    try {
+      cb(bgmActive);
+    } catch {
+      // Ignore listener errors
+    }
+  });
+}
+
+export function subscribeBgmState(listener: (playing: boolean) => void): () => void {
+  bgmStateListeners.add(listener);
+  return () => {
+    bgmStateListeners.delete(listener);
+  };
+}
 
 function getAudioContextConstructor(): typeof AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -16,11 +35,13 @@ export type SfxKind = 'rest' | 'penalty' | 'click' | 'levelup' | 'boss_hit' | 'b
 
 export function playSystemSfx(kind: SfxKind, muted: boolean): void {
   if (muted) return;
+  if (typeof document !== 'undefined' && document.hidden) return;
   const Ctx = getAudioContextConstructor();
   if (!Ctx) return;
 
   try {
     const ctx = new Ctx();
+    activeSfxContexts.add(ctx);
     if (ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
     }
@@ -54,7 +75,10 @@ export function playSystemSfx(kind: SfxKind, muted: boolean): void {
     });
 
     window.setTimeout(() => {
-      ctx.close().catch(() => {});
+      activeSfxContexts.delete(ctx);
+      if (ctx.state !== 'closed') {
+        ctx.close().catch(() => {});
+      }
     }, 1000);
   } catch {
     // Ignore audio context autoplay errors silently
@@ -68,10 +92,34 @@ export function stopSystemBgm(): void {
     bgmTimer = null;
   }
   if (bgmCtx) {
-    bgmCtx.close().catch(() => {});
+    const ctxToClose = bgmCtx;
     bgmCtx = null;
+    if (ctxToClose.state === 'running') {
+      ctxToClose.suspend().catch(() => {});
+    }
+    if (ctxToClose.state !== 'closed') {
+      ctxToClose.close().catch(() => {});
+    }
   }
   bgmMasterGain = null;
+  notifyBgmListeners();
+}
+
+export function pauseAllAudioForBackground(): void {
+  stopSystemBgm();
+  activeSfxContexts.forEach((ctx) => {
+    try {
+      if (ctx.state === 'running') {
+        ctx.suspend().catch(() => {});
+      }
+      if (ctx.state !== 'closed') {
+        ctx.close().catch(() => {});
+      }
+    } catch {
+      // Ignore cleanup errors
+    }
+  });
+  activeSfxContexts.clear();
 }
 
 export function isBgmPlaying(): boolean {
@@ -98,12 +146,17 @@ export function startSystemBgm(muted: boolean): boolean {
     bgmMasterGain.connect(bgmCtx.destination);
 
     bgmActive = true;
+    notifyBgmListeners();
     const bassNotes = [55, 65.41, 73.42, 82.41];
     const leadNotes = [220, 261.63, 293.66, 329.63, 392.0, 329.63];
     let step = 0;
 
     const pulse = () => {
       if (!bgmActive || !bgmCtx || !bgmMasterGain) return;
+      if (typeof document !== 'undefined' && document.hidden) {
+        pauseAllAudioForBackground();
+        return;
+      }
       const now = bgmCtx.currentTime;
 
       const bassOsc = bgmCtx.createOscillator();

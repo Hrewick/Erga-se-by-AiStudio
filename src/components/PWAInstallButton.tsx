@@ -124,7 +124,7 @@ export const OfflineIndicator: React.FC = () => {
   if (isOnline) return null;
 
   return (
-    <div className="fixed bottom-20 left-4 z-50 flex items-center gap-2 rounded-lg border border-amber-400/60 bg-amber-600/90 px-3 py-1.5 text-xs font-bold text-white shadow-lg">
+    <div className="fixed bottom-[calc(4.75rem+var(--safe-bottom))] left-[max(1rem,var(--safe-left))] z-50 flex items-center gap-2 rounded-lg border border-amber-400/60 bg-amber-600/90 px-3 py-1.5 text-xs font-bold text-white shadow-lg">
       <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
       Sem conexão — usando dados locais em cache.
     </div>
