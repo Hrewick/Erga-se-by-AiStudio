@@ -32,7 +32,7 @@ jobs:
         with:
           accept-android-sdk-licenses: true
           cmdline-tools-version: '20.0'
-          packages: |
+          packages: >-
             platform-tools
             platforms;android-35
             build-tools;35.0.0
