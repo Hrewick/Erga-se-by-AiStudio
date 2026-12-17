@@ -210,6 +210,7 @@ export async function signInWithGoogleAccount() {
       if (isGoogleReauthError(primaryErr)) {
         // Clear any stale Android Credential Manager cache before attempting bottom-sheet fallback
         await SocialLogin.logout({ provider: 'google' }).catch(() => {});
+        await new Promise((resolve) => window.setTimeout(resolve, 250));
         try {
           loginRes = await SocialLogin.login({
             provider: 'google',
@@ -221,6 +222,7 @@ export async function signInWithGoogleAccount() {
             }
           });
         } catch (fallbackErr) {
+          await SocialLogin.logout({ provider: 'google' }).catch(() => {});
           throw tagStageError(
             'google-picker',
             isGoogleReauthError(fallbackErr) ? fallbackErr : primaryErr

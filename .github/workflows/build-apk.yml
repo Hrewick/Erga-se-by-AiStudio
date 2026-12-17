@@ -61,6 +61,25 @@ jobs:
               --splashBackgroundColorDark '#040812'
           fi
 
+      - name: Garantir debug.keystore e exibir SHA-1 / SHA-256
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore ~/.android/debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          keytool -list -v \
+            -keystore ~/.android/debug.keystore \
+            -alias androiddebugkey \
+            -storepass android
+
       - name: Compilar APK Debug com Gradle
         working-directory: android
         run: |
