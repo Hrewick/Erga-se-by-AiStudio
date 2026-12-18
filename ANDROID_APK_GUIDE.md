@@ -2,6 +2,8 @@
 
 O projeto já inclui `capacitor.config.json` (`appId: com.ergase.workout`, `webDir: dist`) e o workflow automático **`.github/workflows/build-apk.yml`** para compilar o `.APK` na nuvem via GitHub Actions.
 
+O `google-services.json` do app Android fica na raiz do projeto. Antes de compilar, o script `scripts/configure-android-firebase.mjs` valida projeto Firebase, pacote Android e Web Client ID, copia o arquivo para `android/app/google-services.json` e configura o plugin Gradle do Google Services.
+
 ## Opção 1: Compilar e Baixar `.APK` pelo GitHub Actions (Recomendado)
 
 1. Conecte e envie este projeto ao seu GitHub usando o botão **GitHub** no AI Studio.
