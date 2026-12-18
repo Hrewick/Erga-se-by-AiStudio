@@ -26,8 +26,10 @@ let nativeGoogleInitialized = false;
 async function ensureNativeGoogleInitialized(): Promise<void> {
   if (nativeGoogleInitialized) return;
   const webClientId = (firebaseConfig.oAuthClientId || '').trim();
-  if (!webClientId) {
-    throw new Error('[init-native] MISSING_WEB_CLIENT_ID: oAuthClientId ausente em firebase-applet-config.json');
+  if (!webClientId || !webClientId.endsWith('.apps.googleusercontent.com')) {
+    throw new Error(
+      '[init-native] INVALID_WEB_CLIENT_ID: oAuthClientId ausente ou inválido em firebase-applet-config.json'
+    );
   }
   await SocialLogin.initialize({
     google: {

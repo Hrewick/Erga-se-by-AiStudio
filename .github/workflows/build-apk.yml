@@ -48,6 +48,7 @@ jobs:
           if [ ! -d "android" ]; then
             npx cap add android
           fi
+          node scripts/configure-android-firebase.mjs
           npx cap sync android
 
       - name: Aplicar ícone personalizado e splash Android
@@ -81,14 +82,18 @@ jobs:
               -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
           fi
+          echo "=== ASSINATURAS DO KEYSTORE (CADASTRE NO FIREBASE CONSOLE) ==="
           keytool -list -v \
             -keystore ~/.android/debug.keystore \
             -alias androiddebugkey \
-            -storepass android
+            -storepass android | tee /tmp/keytool_out.txt
+          echo "=== RESUMO RAPIDO (SHA1 / SHA256) ==="
+          grep -E "^\s*(SHA1|SHA256):" /tmp/keytool_out.txt || true
 
       - name: Compilar APK Debug com Gradle
         working-directory: android
         run: |
+          test -f app/google-services.json
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 

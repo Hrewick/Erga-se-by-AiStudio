@@ -16,6 +16,7 @@ npm install
 npm run build
 npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
 npx cap add android
+node scripts/configure-android-firebase.mjs
 npx cap sync android
 cd android && ./gradlew assembleDebug
 ```
