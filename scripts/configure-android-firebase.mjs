@@ -10,25 +10,40 @@ if (!fs.existsSync(androidAppDir)) {
   process.exit(1);
 }
 
-const candidateSources = [
-  path.join(rootDir, 'google-services.json'),
-  path.join(rootDir, 'public/assets/aistudio/google-services_d33c833b.json')
-];
-
-const sourcePath = candidateSources.find((p) => fs.existsSync(p));
-if (!sourcePath) {
+const sourcePath = path.join(rootDir, 'google-services.json');
+if (!fs.existsSync(sourcePath)) {
   console.error('❌ Arquivo google-services.json não encontrado na raiz do projeto.');
   process.exit(1);
 }
 
 const rawJson = fs.readFileSync(sourcePath, 'utf8');
 const parsed = JSON.parse(rawJson);
-const hasPackage =
-  Array.isArray(parsed.client) &&
-  parsed.client.some((c) => c?.client_info?.android_client_info?.package_name === 'com.ergase.workout');
+const firebaseConfig = JSON.parse(
+  fs.readFileSync(path.join(rootDir, 'firebase-applet-config.json'), 'utf8')
+);
+const androidClient = Array.isArray(parsed.client)
+  ? parsed.client.find(
+      (c) => c?.client_info?.android_client_info?.package_name === 'com.ergase.workout'
+    )
+  : undefined;
+const hasWebClient = androidClient?.oauth_client?.some(
+  (client) =>
+    client?.client_type === 3 &&
+    client.client_id === firebaseConfig.oAuthClientId
+);
 
-if (!hasPackage) {
+if (parsed.project_info?.project_id !== firebaseConfig.projectId) {
+  console.error('❌ google-services.json e firebase-applet-config.json usam projetos Firebase diferentes.');
+  process.exit(1);
+}
+
+if (!androidClient) {
   console.error('❌ google-services.json não contém o pacote com.ergase.workout.');
+  process.exit(1);
+}
+
+if (!hasWebClient) {
+  console.error('❌ O Web Client ID do google-services.json não corresponde a firebase-applet-config.json.');
   process.exit(1);
 }
 
