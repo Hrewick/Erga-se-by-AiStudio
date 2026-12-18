@@ -61,6 +61,12 @@ jobs:
               --splashBackgroundColorDark '#040812'
           fi
 
+      - name: Restaurar ou cachear debug.keystore (SHA-1/SHA-256 estável)
+        uses: actions/cache@v5
+        with:
+          path: ~/.android/debug.keystore
+          key: ergase-android-debug-keystore-v1
+
       - name: Garantir debug.keystore e exibir SHA-1 / SHA-256
         run: |
           mkdir -p ~/.android

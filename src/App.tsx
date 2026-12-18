@@ -254,15 +254,16 @@ export function App() {
           guildFriends: [...liveFriends, ...existingNpcs.filter((n) => !liveIds.has(n.uid))]
         };
 
-        lastSyncedSigRef.current = hadCloudSave ? buildCloudSyncSignature(finalState) : '';
+        const sig = buildCloudSyncSignature(finalState);
+        lastSyncedSigRef.current = sig;
         setState(finalState);
 
         if (!hadCloudSave) {
           await syncHunterProfileAndSave(finalState, user);
-          lastSyncedSigRef.current = buildCloudSyncSignature(finalState);
         }
       } catch (err) {
         console.error('Firebase load error:', err);
+        showToast('⚠️ Falha ao sincronizar nuvem; seu progresso local segue salvo.');
       }
     });
 

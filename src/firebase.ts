@@ -208,29 +208,10 @@ export async function signInWithGoogleAccount() {
       });
     } catch (primaryErr) {
       if (isGoogleReauthError(primaryErr)) {
-        // Clear any stale Android Credential Manager cache before attempting bottom-sheet fallback
+        // Clear any stale Credential Manager session silently for the next manual attempt (never re-open picker twice)
         await SocialLogin.logout({ provider: 'google' }).catch(() => {});
-        await new Promise((resolve) => window.setTimeout(resolve, 250));
-        try {
-          loginRes = await SocialLogin.login({
-            provider: 'google',
-            options: {
-              style: 'bottom',
-              filterByAuthorizedAccounts: false,
-              autoSelectEnabled: false,
-              forcePrompt: true
-            }
-          });
-        } catch (fallbackErr) {
-          await SocialLogin.logout({ provider: 'google' }).catch(() => {});
-          throw tagStageError(
-            'google-picker',
-            isGoogleReauthError(fallbackErr) ? fallbackErr : primaryErr
-          );
-        }
-      } else {
-        throw tagStageError('google-picker', primaryErr);
       }
+      throw tagStageError('google-picker', primaryErr);
     }
 
     if (loginRes.provider !== 'google') {
@@ -249,7 +230,7 @@ export async function signInWithGoogleAccount() {
     }
 
     try {
-      // Authenticate Firebase exclusively with Google's OpenID idToken (avoids secondary accessToken mismatch)
+      // Authenticate Firebase exclusively with Google's OpenID idToken
       const credential = GoogleAuthProvider.credential(googleResult.idToken);
       return await signInWithCredential(auth, credential);
     } catch (err) {
@@ -273,7 +254,7 @@ export function formatGoogleAuthErrorMessage(err: unknown, isNative: boolean): s
     combined.includes('cancelled') ||
     combined.includes('canceled')
   ) {
-    return `Login cancelado. Toque novamente para entrar com sua Conta Google ou continue offline.\nDetalhe: ${detail.rawSummary}`;
+    return `Detalhe: ${detail.rawSummary}\n\nLogin cancelado. Toque novamente para entrar com sua Conta Google ou continue offline.`;
   }
 
   if (
@@ -282,7 +263,7 @@ export function formatGoogleAuthErrorMessage(err: unknown, isNative: boolean): s
     combined.includes('offline') ||
     combined.includes('timeout')
   ) {
-    return `Sem conexão com a internet no momento. Verifique sua rede ou jogue no modo offline.\nDetalhe: ${detail.rawSummary}`;
+    return `Detalhe: ${detail.rawSummary}\n\nSem conexão com a internet no momento. Verifique sua rede ou jogue no modo offline.`;
   }
 
   if (isNative) {
@@ -291,7 +272,7 @@ export function formatGoogleAuthErrorMessage(err: unknown, isNative: boolean): s
       combined.includes('[16]') ||
       /\b16\b/.test(combined)
     ) {
-      return `Não foi possível reautenticar sua Conta Google no Android (código 16). Confira se sua conta Google está ativa nas Configurações do aparelho, se o app com.ergase.workout possui a assinatura SHA-1 / SHA-256 correta no Firebase Console (${firebaseConfig.projectId}) e se seu e-mail tem acesso na Tela de Consentimento OAuth. Você pode tentar novamente ou jogar no modo offline com backup .JSON.\nDetalhe: ${detail.rawSummary}`;
+      return `Detalhe: ${detail.rawSummary}\n\nNão foi possível reautenticar sua Conta Google no Android (código 16). Confira se o app Android com.ergase.workout está cadastrado no Firebase Console (${firebaseConfig.projectId}) com os mesmos SHA-1 e SHA-256 do log do GitHub Actions, se seu e-mail está em Test users na Tela de Consentimento OAuth e se a conta está ativa nas Configurações do aparelho.`;
     }
 
     if (
@@ -306,7 +287,7 @@ export function formatGoogleAuthErrorMessage(err: unknown, isNative: boolean): s
       combined.includes('no credentials') ||
       combined.includes('caller not whitelisted')
     ) {
-      return `Pendência de configuração Android no Firebase/Google Cloud para o pacote com.ergase.workout (verifique app Android + SHA-1/SHA-256 do APK e o Web Client ID no Firebase Console). Você pode jogar normalmente no modo offline (.JSON).\nDetalhe: ${detail.rawSummary}`;
+      return `Detalhe: ${detail.rawSummary}\n\nPendência de configuração Android no Firebase/Google Cloud para o pacote com.ergase.workout (verifique app Android + SHA-1/SHA-256 do APK e o Web Client ID no Firebase Console). Você pode jogar normalmente no modo offline (.JSON).`;
     }
 
     if (
@@ -317,21 +298,21 @@ export function formatGoogleAuthErrorMessage(err: unknown, isNative: boolean): s
       combined.includes('client_id') ||
       combined.includes('client id')
     ) {
-      return `O token Google foi recusado pelo Firebase Auth (verifique se o login Google está ativo e se o Web Client ID / oAuthClientId corresponde ao projeto ${firebaseConfig.projectId}).\nDetalhe: ${detail.rawSummary}`;
+      return `Detalhe: ${detail.rawSummary}\n\nO token Google foi recusado pelo Firebase Auth (verifique se o login Google está ativo e se o Web Client ID corresponde ao projeto ${firebaseConfig.projectId}).`;
     }
 
-    return `Falha ao conectar com a Conta Google no Android. Você pode tentar novamente ou continuar no modo offline (.JSON).\nDetalhe: ${detail.rawSummary}`;
+    return `Detalhe: ${detail.rawSummary}\n\nFalha ao conectar com a Conta Google no Android. Você pode tentar novamente ou continuar no modo offline (.JSON).`;
   }
 
   if (combined.includes('popup-blocked')) {
-    return `O navegador bloqueou a janela de login Google. Permita pop-ups para este site ou jogue offline.\nDetalhe: ${detail.rawSummary}`;
+    return `Detalhe: ${detail.rawSummary}\n\nO navegador bloqueou a janela de login Google. Permita pop-ups para este site ou jogue offline.`;
   }
 
   if (combined.includes('unauthorized-domain')) {
-    return `Domínio não autorizado no Firebase Authentication. Use o modo offline com backup .JSON.\nDetalhe: ${detail.rawSummary}`;
+    return `Detalhe: ${detail.rawSummary}\n\nDomínio não autorizado no Firebase Authentication. Use o modo offline com backup .JSON.`;
   }
 
-  return `Não foi possível conectar sua Conta Google agora. Tente novamente ou continue offline.\nDetalhe: ${detail.rawSummary}`;
+  return `Detalhe: ${detail.rawSummary}\n\nNão foi possível conectar sua Conta Google agora. Tente novamente ou continue offline.`;
 }
 
 export async function signOutFirebase() {

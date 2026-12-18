@@ -29,7 +29,7 @@ import {
 } from './bossEngine';
 import { isBossTrialUnlockedForCurrentStrike } from './bossTrialEngine';
 import { getBrasiliaDateString, getBrasiliaWeekKey } from './brasiliaTime';
-import { sanitizePositiveInt, sanitizeText } from './sanitize';
+import { sanitizePositiveInt, sanitizeText, truncateUtf8Bytes } from './sanitize';
 import { getCombatPower, getRankObj } from './workoutEngine';
 
 export interface OnlineRaidSnapshot {
@@ -89,9 +89,26 @@ export async function hashEmailSha256(email: string): Promise<string> {
     .join('');
 }
 
+function clampFirestoreText(
+  input: unknown,
+  maxBytes: number,
+  fallback: string = '',
+  allowEmpty: boolean = true
+): string {
+  const cleaned = truncateUtf8Bytes(
+    sanitizeText(input, { maxLength: maxBytes, allowEmpty, fallback }),
+    maxBytes
+  ).trim();
+  if (!cleaned && !allowEmpty) {
+    return truncateUtf8Bytes(fallback, maxBytes);
+  }
+  return cleaned;
+}
+
 export function buildCloudUserPayload(state: GameState, user: User) {
+  const rawAvatar = state.avatar || '';
   const safeAvatar =
-    state.avatar && state.avatar.length <= 135000 ? state.avatar : '';
+    rawAvatar && new TextEncoder().encode(rawAvatar).length <= 135000 ? rawAvatar : '';
   const friendUids = Array.from(
     new Set(
       [
@@ -99,16 +116,41 @@ export function buildCloudUserPayload(state: GameState, user: User) {
         ...state.guildFriends
           .filter((f) => f.isOnline || (!f.uid.startsWith('npc_') && !f.uid.startsWith('friend_') && f.uid !== user.uid))
           .map((f) => f.uid)
-      ].filter((id) => id && id !== user.uid && /^[a-zA-Z0-9_-]+$/.test(id))
+      ].filter((id) => id && id !== user.uid && id.length <= 128 && /^[a-zA-Z0-9_-]+$/.test(id))
     )
   ).slice(0, 50);
 
+  const fallbackBrDate = getBrasiliaDateString();
+  const cleanDailyDateBr = clampFirestoreText(state.lastDailyDateBr, 16, fallbackBrDate, false);
+  const rawTrackerDate = clampFirestoreText(state.dailyBossTracker?.dateBr, 16, fallbackBrDate, false);
+  const cleanTrackerDate = rawTrackerDate.length >= 8 ? rawTrackerDate : fallbackBrDate;
+  const safeDailyStartTs = Number.isFinite(Number(state.dailyStartTs))
+    ? Math.max(0, Math.round(Number(state.dailyStartTs)))
+    : Date.now();
+  const safeNextPortalTs = Number.isFinite(Number(state.nextPortalUnlockTs))
+    ? Math.max(0, Math.round(Number(state.nextPortalUnlockTs)))
+    : 0;
+  const safeShadows = (Array.isArray(state.shadows) ? state.shadows : [])
+    .filter((s) => s && typeof s === 'object' && typeof s.id === 'string' && s.id.trim().length > 0)
+    .slice(0, 16)
+    .map((s) => ({
+      id: clampFirestoreText(s.id, 40, 'igris', false),
+      lvl: sanitizePositiveInt(s.lvl, 1, 1, 999),
+      xp: sanitizePositiveInt(s.xp, 0, 0, 10_000_000),
+      equipped: Boolean(s.equipped)
+    }));
+
+  const safeWeapon = state.equipped.weapon ? clampFirestoreText(state.equipped.weapon, 40) : '';
+  const safeArmor = state.equipped.armor ? clampFirestoreText(state.equipped.armor, 40) : '';
+  const safeAccessory = state.equipped.accessory ? clampFirestoreText(state.equipped.accessory, 40) : '';
+  const safeTitle = state.equipped.title ? clampFirestoreText(state.equipped.title, 40) : '';
+
   return {
     uid: user.uid,
-    email: sanitizeText(user.email || state.googleUser?.email || '', { maxLength: 120 }),
-    displayName: sanitizeText(user.displayName || state.name, { maxLength: 60 }),
-    name: sanitizeText(state.name, { maxLength: 32, allowEmpty: false, fallback: 'Caçador' }),
-    avatarPreset: sanitizeText(state.avatarPreset, { maxLength: 24 }),
+    email: clampFirestoreText(user.email || state.googleUser?.email || '', 120),
+    displayName: clampFirestoreText(user.displayName || state.name, 60),
+    name: clampFirestoreText(state.name, 32, 'Caçador', false),
+    avatarPreset: clampFirestoreText(state.avatarPreset, 24),
     avatar: safeAvatar,
     level: sanitizePositiveInt(state.level, 1, 1, 200),
     xp: sanitizePositiveInt(state.xp, 0, 0, 10_000_000),
@@ -134,8 +176,8 @@ export function buildCloudUserPayload(state: GameState, user: User) {
       running: Boolean(state.equipment.running)
     },
     streak: sanitizePositiveInt(state.streak, 0, 0, 99999),
-    dailyStartTs: Math.max(0, Math.round(state.dailyStartTs || Date.now())),
-    lastDailyDateBr: sanitizeText(state.lastDailyDateBr, { maxLength: 16, fallback: getBrasiliaDateString() }),
+    dailyStartTs: safeDailyStartTs,
+    lastDailyDateBr: cleanDailyDateBr,
     workoutVersion: sanitizePositiveInt(state.workoutVersion, 1, 1, 999999),
     dailyCompleted: Boolean(state.dailyCompleted),
     dailyChecks: [
@@ -153,27 +195,27 @@ export function buildCloudUserPayload(state: GameState, user: User) {
     },
     portalRotation: sanitizePositiveInt(state.portalRotation, 0, 0, 999999),
     redPortalRotation: sanitizePositiveInt(state.redPortalRotation, 0, 0, 999999),
-    nextPortalUnlockTs: Math.max(0, Math.round(state.nextPortalUnlockTs || 0)),
-    inventory: state.inventory.slice(0, 60).map((id) => sanitizeText(id, { maxLength: 40 })).filter(Boolean),
+    nextPortalUnlockTs: safeNextPortalTs,
+    inventory: state.inventory.slice(0, 60).map((id) => clampFirestoreText(id, 40)).filter(Boolean),
     equipped: {
-      weapon: state.equipped.weapon ? sanitizeText(state.equipped.weapon, { maxLength: 40 }) : null,
-      armor: state.equipped.armor ? sanitizeText(state.equipped.armor, { maxLength: 40 }) : null,
-      accessory: state.equipped.accessory ? sanitizeText(state.equipped.accessory, { maxLength: 40 }) : null,
-      title: state.equipped.title ? sanitizeText(state.equipped.title, { maxLength: 40 }) : null
+      weapon: safeWeapon || null,
+      armor: safeArmor || null,
+      accessory: safeAccessory || null,
+      title: safeTitle || null
     },
     promoProgress: sanitizePositiveInt(state.promoProgress, 0, 0, 9999),
-    hunterClass: sanitizeText(state.hunterClass, { maxLength: 40, allowEmpty: false, fallback: 'Nenhuma' }),
+    hunterClass: clampFirestoreText(state.hunterClass, 40, 'Nenhuma', false),
     castleFloor: sanitizePositiveInt(state.castleFloor, 1, 1, 100),
     keyCastle: Boolean(state.keyCastle),
     keyGate: Boolean(state.keyGate),
     keyCartenon: Boolean(state.keyCartenon),
-    shadows: state.shadows.slice(0, 16),
+    shadows: safeShadows,
     friendUids,
     muted: Boolean(state.muted),
-    alarmTime: sanitizeText(state.alarmTime, { maxLength: 10, fallback: '19:00' }),
+    alarmTime: clampFirestoreText(state.alarmTime, 10, '19:00', false),
     activeRaidRoom: normalizeRoomCode(state.activeRaidRoom),
     dailyBossTracker: {
-      dateBr: sanitizeText(state.dailyBossTracker?.dateBr, { maxLength: 16, fallback: getBrasiliaDateString() }),
+      dateBr: cleanTrackerDate,
       attacksUsed: sanitizePositiveInt(state.dailyBossTracker?.attacksUsed, 0, 0, 10),
       bonusAttacksEarned: sanitizePositiveInt(state.dailyBossTracker?.bonusAttacksEarned, 0, 0, 4)
     },
@@ -226,7 +268,7 @@ export function buildCloudSyncSignature(state: GameState): string {
 export async function syncHunterProfileAndSave(state: GameState, user: User): Promise<void> {
   const rank = getRankObj(state.level);
   const friendCode = getFriendCodeForUid(user.uid);
-  const safeName = sanitizeText(state.name, { maxLength: 32, allowEmpty: false, fallback: 'Caçador' });
+  const safeName = clampFirestoreText(state.name, 32, 'Caçador', false);
   const safePhoto =
     user.photoURL && user.photoURL.startsWith('https://') && user.photoURL.length <= 500
       ? user.photoURL
@@ -245,10 +287,10 @@ export async function syncHunterProfileAndSave(state: GameState, user: User): Pr
       uid: user.uid,
       name: safeName,
       photoURL: safePhoto,
-      avatarPreset: sanitizeText(state.avatarPreset, { maxLength: 24 }),
-      rank: sanitizeText(rank.name, { maxLength: 20, fallback: 'Rank E' }),
+      avatarPreset: clampFirestoreText(state.avatarPreset, 24),
+      rank: clampFirestoreText(rank.name, 20, 'Rank E', false),
       level: sanitizePositiveInt(state.level, 1, 1, 200),
-      hunterClass: sanitizeText(state.hunterClass, { maxLength: 40, allowEmpty: false, fallback: 'Nenhuma' }),
+      hunterClass: clampFirestoreText(state.hunterClass, 40, 'Nenhuma', false),
       power: sanitizePositiveInt(getCombatPower(state), 0, 0, 999999),
       streak: sanitizePositiveInt(state.streak, 0, 0, 99999),
       shadowsCount: sanitizePositiveInt(state.shadows.length, 0, 0, 16),

@@ -59,3 +59,19 @@ export function sanitizeImageDataUrl(input: unknown): string {
   }
   return '';
 }
+
+export function truncateUtf8Bytes(input: string, maxBytes: number): string {
+  if (maxBytes <= 0 || !input) return '';
+  const encoder = new TextEncoder();
+  if (encoder.encode(input).length <= maxBytes) return input;
+  let out = '';
+  let used = 0;
+  for (const ch of input) {
+    const chBytes = encoder.encode(ch).length;
+    if (used + chBytes > maxBytes) break;
+    out += ch;
+    used += chBytes;
+  }
+  return out;
+}
+

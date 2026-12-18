@@ -28,18 +28,18 @@ service cloud.firestore {
     }
 
     function isValidId(id) {
-      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
     }
 
     function isValidStatsMap(m) {
       return m is map
         && m.keys().hasAll(['FOR', 'AGI', 'VIT', 'SEN', 'INT'])
         && m.keys().hasOnly(['FOR', 'AGI', 'VIT', 'SEN', 'INT'])
-        && m.FOR is int && m.FOR >= 0 && m.FOR <= 9999
-        && m.AGI is int && m.AGI >= 0 && m.AGI <= 9999
-        && m.VIT is int && m.VIT >= 0 && m.VIT <= 9999
-        && m.SEN is int && m.SEN >= 0 && m.SEN <= 9999
-        && m.INT is int && m.INT >= 0 && m.INT <= 9999;
+        && m.FOR is number && m.FOR >= 0 && m.FOR <= 9999
+        && m.AGI is number && m.AGI >= 0 && m.AGI <= 9999
+        && m.VIT is number && m.VIT >= 0 && m.VIT <= 9999
+        && m.SEN is number && m.SEN >= 0 && m.SEN <= 9999
+        && m.INT is number && m.INT >= 0 && m.INT <= 9999;
     }
 
     function isValidEquipmentMap(m) {
@@ -59,10 +59,10 @@ service cloud.firestore {
       return m is map
         && m.keys().hasAll(['potion', 'purified_water', 'mana_stone', 'crystal_shard'])
         && m.keys().hasOnly(['potion', 'purified_water', 'mana_stone', 'crystal_shard'])
-        && m.potion is int && m.potion >= 0 && m.potion <= 9999
-        && m.purified_water is int && m.purified_water >= 0 && m.purified_water <= 9999
-        && m.mana_stone is int && m.mana_stone >= 0 && m.mana_stone <= 9999
-        && m.crystal_shard is int && m.crystal_shard >= 0 && m.crystal_shard <= 9999;
+        && m.potion is number && m.potion >= 0 && m.potion <= 9999
+        && m.purified_water is number && m.purified_water >= 0 && m.purified_water <= 9999
+        && m.mana_stone is number && m.mana_stone >= 0 && m.mana_stone <= 9999
+        && m.crystal_shard is number && m.crystal_shard >= 0 && m.crystal_shard <= 9999;
     }
 
     function isValidEquippedMap(m) {
@@ -80,31 +80,21 @@ service cloud.firestore {
         && m.keys().hasAll(['dateBr', 'attacksUsed', 'bonusAttacksEarned'])
         && m.keys().hasOnly(['dateBr', 'attacksUsed', 'bonusAttacksEarned'])
         && m.dateBr is string && m.dateBr.size() >= 8 && m.dateBr.size() <= 16
-        && m.attacksUsed is int && m.attacksUsed >= 0 && m.attacksUsed <= 10
-        && m.bonusAttacksEarned is int && m.bonusAttacksEarned >= 0 && m.bonusAttacksEarned <= 4;
+        && m.attacksUsed is number && m.attacksUsed >= 0 && m.attacksUsed <= 10
+        && m.bonusAttacksEarned is number && m.bonusAttacksEarned >= 0 && m.bonusAttacksEarned <= 4;
     }
 
     function isValidRewardPool(m) {
       return m is map
         && m.keys().hasAll(['xp', 'gold', 'honor'])
         && m.keys().hasOnly(['xp', 'gold', 'honor'])
-        && m.xp is int && m.xp >= 10 && m.xp <= 500000
-        && m.gold is int && m.gold >= 10 && m.gold <= 500000
-        && m.honor is int && m.honor >= 5 && m.honor <= 100000;
+        && m.xp is number && m.xp >= 10 && m.xp <= 500000
+        && m.gold is number && m.gold >= 10 && m.gold <= 500000
+        && m.honor is number && m.honor >= 5 && m.honor <= 100000;
     }
 
     function isValidUserSave(data, userId) {
-      return data.keys().hasAll([
-          'uid', 'email', 'displayName', 'name', 'avatarPreset', 'avatar',
-          'level', 'xp', 'gold', 'guildHonor', 'points', 'stats',
-          'hasDumbbells', 'dumbbellKg', 'equipment', 'streak', 'dailyStartTs',
-          'lastDailyDateBr', 'workoutVersion', 'dailyCompleted', 'dailyChecks',
-          'penaltyMode', 'consumables', 'portalRotation', 'redPortalRotation',
-          'nextPortalUnlockTs', 'inventory', 'equipped', 'promoProgress',
-          'hunterClass', 'castleFloor', 'keyCastle', 'keyGate', 'keyCartenon',
-          'shadows', 'friendUids', 'muted', 'alarmTime', 'activeRaidRoom',
-          'dailyBossTracker', 'updatedAt'
-        ])
+      return data.keys().hasAll(['uid', 'name', 'level', 'xp', 'gold', 'stats', 'updatedAt'])
         && data.keys().hasOnly([
           'uid', 'email', 'displayName', 'name', 'avatarPreset', 'avatar',
           'level', 'xp', 'gold', 'guildHonor', 'points', 'stats',
@@ -117,45 +107,45 @@ service cloud.firestore {
           'dailyBossTracker', 'updatedAt'
         ])
         && data.uid is string && data.uid == userId && data.uid.size() <= 128
-        && data.email is string && data.email.size() <= 120
-        && data.displayName is string && data.displayName.size() <= 60
+        && (!('email' in data) || (data.email is string && data.email.size() <= 120))
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 60))
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 32
-        && data.avatarPreset is string && data.avatarPreset.size() <= 24
-        && data.avatar is string && data.avatar.size() <= 140000
-        && data.level is int && data.level >= 1 && data.level <= 200
-        && data.xp is int && data.xp >= 0 && data.xp <= 10000000
-        && data.gold is int && data.gold >= 0 && data.gold <= 100000000
-        && data.guildHonor is int && data.guildHonor >= 0 && data.guildHonor <= 10000000
-        && data.points is int && data.points >= 0 && data.points <= 9999
+        && (!('avatarPreset' in data) || (data.avatarPreset is string && data.avatarPreset.size() <= 24))
+        && (!('avatar' in data) || (data.avatar is string && data.avatar.size() <= 140000))
+        && data.level is number && data.level >= 1 && data.level <= 200
+        && data.xp is number && data.xp >= 0 && data.xp <= 10000000
+        && data.gold is number && data.gold >= 0 && data.gold <= 100000000
+        && (!('guildHonor' in data) || (data.guildHonor is number && data.guildHonor >= 0 && data.guildHonor <= 10000000))
+        && (!('points' in data) || (data.points is number && data.points >= 0 && data.points <= 9999))
         && isValidStatsMap(data.stats)
-        && data.hasDumbbells is bool
-        && data.dumbbellKg is int && data.dumbbellKg >= 2 && data.dumbbellKg <= 200
-        && isValidEquipmentMap(data.equipment)
-        && data.streak is int && data.streak >= 0 && data.streak <= 99999
-        && data.dailyStartTs is int && data.dailyStartTs >= 0
-        && data.lastDailyDateBr is string && data.lastDailyDateBr.size() <= 16
-        && data.workoutVersion is int && data.workoutVersion >= 1 && data.workoutVersion <= 999999
-        && data.dailyCompleted is bool
-        && data.dailyChecks is list && data.dailyChecks.size() == 4 && data.dailyChecks[0] is bool
-        && data.penaltyMode is bool
-        && isValidConsumablesMap(data.consumables)
-        && data.portalRotation is int && data.portalRotation >= 0 && data.portalRotation <= 999999
-        && data.redPortalRotation is int && data.redPortalRotation >= 0 && data.redPortalRotation <= 999999
-        && data.nextPortalUnlockTs is int && data.nextPortalUnlockTs >= 0
-        && data.inventory is list && data.inventory.size() <= 60 && (data.inventory.size() == 0 || data.inventory[0] is string)
-        && isValidEquippedMap(data.equipped)
-        && data.promoProgress is int && data.promoProgress >= 0 && data.promoProgress <= 9999
-        && data.hunterClass is string && data.hunterClass.size() <= 40
-        && data.castleFloor is int && data.castleFloor >= 1 && data.castleFloor <= 100
-        && data.keyCastle is bool
-        && data.keyGate is bool
-        && data.keyCartenon is bool
-        && data.shadows is list && data.shadows.size() <= 16 && (data.shadows.size() == 0 || data.shadows[0] is map)
-        && data.friendUids is list && data.friendUids.size() <= 50 && (data.friendUids.size() == 0 || data.friendUids[0] is string)
-        && data.muted is bool
-        && data.alarmTime is string && data.alarmTime.size() <= 10
-        && data.activeRaidRoom is string && data.activeRaidRoom.size() >= 2 && data.activeRaidRoom.size() <= 24
-        && isValidDailyTrackerMap(data.dailyBossTracker)
+        && (!('hasDumbbells' in data) || data.hasDumbbells is bool)
+        && (!('dumbbellKg' in data) || (data.dumbbellKg is number && data.dumbbellKg >= 2 && data.dumbbellKg <= 200))
+        && (!('equipment' in data) || isValidEquipmentMap(data.equipment))
+        && (!('streak' in data) || (data.streak is number && data.streak >= 0 && data.streak <= 99999))
+        && (!('dailyStartTs' in data) || (data.dailyStartTs is number && data.dailyStartTs >= 0))
+        && (!('lastDailyDateBr' in data) || (data.lastDailyDateBr is string && data.lastDailyDateBr.size() <= 16))
+        && (!('workoutVersion' in data) || (data.workoutVersion is number && data.workoutVersion >= 1 && data.workoutVersion <= 999999))
+        && (!('dailyCompleted' in data) || data.dailyCompleted is bool)
+        && (!('dailyChecks' in data) || (data.dailyChecks is list && data.dailyChecks.size() == 4 && data.dailyChecks[0] is bool))
+        && (!('penaltyMode' in data) || data.penaltyMode is bool)
+        && (!('consumables' in data) || isValidConsumablesMap(data.consumables))
+        && (!('portalRotation' in data) || (data.portalRotation is number && data.portalRotation >= 0 && data.portalRotation <= 999999))
+        && (!('redPortalRotation' in data) || (data.redPortalRotation is number && data.redPortalRotation >= 0 && data.redPortalRotation <= 999999))
+        && (!('nextPortalUnlockTs' in data) || (data.nextPortalUnlockTs is number && data.nextPortalUnlockTs >= 0))
+        && (!('inventory' in data) || (data.inventory is list && data.inventory.size() <= 60 && (data.inventory.size() == 0 || data.inventory[0] is string)))
+        && (!('equipped' in data) || isValidEquippedMap(data.equipped))
+        && (!('promoProgress' in data) || (data.promoProgress is number && data.promoProgress >= 0 && data.promoProgress <= 9999))
+        && (!('hunterClass' in data) || (data.hunterClass is string && data.hunterClass.size() <= 40))
+        && (!('castleFloor' in data) || (data.castleFloor is number && data.castleFloor >= 1 && data.castleFloor <= 100))
+        && (!('keyCastle' in data) || data.keyCastle is bool)
+        && (!('keyGate' in data) || data.keyGate is bool)
+        && (!('keyCartenon' in data) || data.keyCartenon is bool)
+        && (!('shadows' in data) || (data.shadows is list && data.shadows.size() <= 16 && (data.shadows.size() == 0 || data.shadows[0] is map)))
+        && (!('friendUids' in data) || (data.friendUids is list && data.friendUids.size() <= 50 && (data.friendUids.size() == 0 || data.friendUids[0] is string)))
+        && (!('muted' in data) || data.muted is bool)
+        && (!('alarmTime' in data) || (data.alarmTime is string && data.alarmTime.size() <= 10))
+        && (!('activeRaidRoom' in data) || (data.activeRaidRoom is string && data.activeRaidRoom.size() >= 2 && data.activeRaidRoom.size() <= 24))
+        && (!('dailyBossTracker' in data) || isValidDailyTrackerMap(data.dailyBossTracker))
         && data.updatedAt is timestamp;
     }
 
@@ -173,11 +163,11 @@ service cloud.firestore {
         && data.photoURL is string && data.photoURL.size() <= 500
         && data.avatarPreset is string && data.avatarPreset.size() <= 24
         && data.rank is string && data.rank.size() >= 1 && data.rank.size() <= 20
-        && data.level is int && data.level >= 1 && data.level <= 200
+        && data.level is number && data.level >= 1 && data.level <= 200
         && data.hunterClass is string && data.hunterClass.size() >= 1 && data.hunterClass.size() <= 40
-        && data.power is int && data.power >= 0 && data.power <= 999999
-        && data.streak is int && data.streak >= 0 && data.streak <= 99999
-        && data.shadowsCount is int && data.shadowsCount >= 0 && data.shadowsCount <= 16
+        && data.power is number && data.power >= 0 && data.power <= 999999
+        && data.streak is number && data.streak >= 0 && data.streak <= 99999
+        && data.shadowsCount is number && data.shadowsCount >= 0 && data.shadowsCount <= 16
         && data.friendCode is string && data.friendCode.size() >= 6 && data.friendCode.size() <= 12 && data.friendCode.matches('^[A-Z0-9]+$')
         && data.updatedAt is timestamp;
     }
@@ -207,18 +197,18 @@ service cloud.firestore {
         ])
         && data.raidId is string && data.raidId == raidId && data.raidId.size() <= 64
         && data.weekKey is string && data.weekKey.size() >= 6 && data.weekKey.size() <= 16
-        && data.roomCode is string && data.roomCode.size() >= 2 && data.roomCode.size() <= 24 && data.roomCode.matches('^[A-Z0-9_\\-]+$')
-        && data.bossIndex is int && data.bossIndex >= 0 && data.bossIndex <= 9999
+        && data.roomCode is string && data.roomCode.size() >= 2 && data.roomCode.size() <= 24 && data.roomCode.matches('^[A-Z0-9_-]+$')
+        && data.bossIndex is number && data.bossIndex >= 0 && data.bossIndex <= 9999
         && data.templateId is string && data.templateId.size() <= 40
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
         && data.rankLabel is string && data.rankLabel.size() >= 1 && data.rankLabel.size() <= 40
-        && data.maxHp is int && data.maxHp >= 100 && data.maxHp <= 10000000
-        && data.hp is int && data.hp >= 0 && data.hp <= data.maxHp
+        && data.maxHp is number && data.maxHp >= 100 && data.maxHp <= 10000000
+        && data.hp is number && data.hp >= 0 && data.hp <= data.maxHp
         && data.defeated is bool
         && data.awaitingAllyFinisher is bool
-        && data.contributorCount is int && data.contributorCount >= 0 && data.contributorCount <= 500
-        && data.totalDamage is int && data.totalDamage >= 0 && data.totalDamage <= 20000000
+        && data.contributorCount is number && data.contributorCount >= 0 && data.contributorCount <= 500
+        && data.totalDamage is number && data.totalDamage >= 0 && data.totalDamage <= 20000000
         && data.lastAttackerId is string && data.lastAttackerId.size() <= 128
         && data.lastAttackerName is string && data.lastAttackerName.size() <= 40
         && data.createdBy is string && data.createdBy.size() <= 128
@@ -232,8 +222,8 @@ service cloud.firestore {
         && data.keys().hasOnly(['playerId', 'playerName', 'damage', 'attacks', 'claimed', 'updatedAt'])
         && data.playerId is string && data.playerId == playerId && data.playerId.size() <= 128
         && data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 40
-        && data.damage is int && data.damage >= 1 && data.damage <= 10000000
-        && data.attacks is int && data.attacks >= 1 && data.attacks <= 500
+        && data.damage is number && data.damage >= 1 && data.damage <= 10000000
+        && data.attacks is number && data.attacks >= 1 && data.attacks <= 500
         && data.claimed is bool
         && data.updatedAt is timestamp;
     }
@@ -257,9 +247,9 @@ service cloud.firestore {
         && data.participants is list && data.participants.size() == 2 && data.participants[0] is string && data.participants[1] is string
         && data.typeKey in ['pushups', 'squats', 'power']
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
-        && data.xp is int && data.xp >= 10 && data.xp <= 2000
-        && data.gold is int && data.gold >= 10 && data.gold <= 2000
-        && data.honor is int && data.honor >= 5 && data.honor <= 500
+        && data.xp is number && data.xp >= 10 && data.xp <= 2000
+        && data.gold is number && data.gold >= 10 && data.gold <= 2000
+        && data.honor is number && data.honor >= 5 && data.honor <= 500
         && data.status in ['active', 'completed']
         && data.winnerUid is string && data.winnerUid.size() <= 128
         && data.rewardedUids is list && data.rewardedUids.size() <= 2 && (data.rewardedUids.size() == 0 || data.rewardedUids[0] is string)
@@ -288,7 +278,7 @@ service cloud.firestore {
         && isVerifiedUser()
         && isValidId(userId)
         && isValidUserSave(incoming(), userId)
-        && incoming().uid == existing().uid
+        && (!('uid' in existing()) || incoming().uid == existing().uid)
         && incoming().updatedAt == request.time;
       allow delete: if false;
     }
@@ -306,7 +296,7 @@ service cloud.firestore {
         && isVerifiedUser()
         && isValidId(userId)
         && isValidHunterCard(incoming(), userId)
-        && incoming().uid == existing().uid
+        && (!('uid' in existing()) || incoming().uid == existing().uid)
         && incoming().updatedAt == request.time;
       allow delete: if false;
     }

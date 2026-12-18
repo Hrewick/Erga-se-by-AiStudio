@@ -39,7 +39,7 @@ export const AuthGateModal: React.FC<AuthGateModalProps> = ({
         </p>
 
         {authError && (
-          <div className="mt-3 max-h-40 overflow-y-auto whitespace-pre-line break-words rounded-lg border border-red-500/60 bg-red-500/15 p-2.5 text-left text-xs leading-relaxed text-red-200">
+          <div className="mt-3 max-h-52 overflow-y-auto whitespace-pre-line break-words rounded-lg border border-red-500/60 bg-red-500/15 p-2.5 text-left text-xs leading-relaxed text-red-200">
             {authError}
           </div>
         )}
